@@ -1,0 +1,73 @@
+import { ClassSerializerInterceptor, Module } from '@nestjs/common';
+import { HealthController } from './controllers/health.controller';
+import { UtilsModule } from './utils/utils.module';
+import { User } from './users/user.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Config } from './utils/config.service';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { CookieSessionModule } from 'nestjs-cookie-session';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { QueryFailedErrorFilter } from '../query-failed-error.filter';
+import { AxiosErrorFilter } from '../axios-error.filter';
+import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
+import { MailModule } from './mailer/mail.module';
+
+const cookieSessionModule = CookieSessionModule.forRootAsync({
+  inject: [Config],
+  useFactory(config: Config) {
+    return {
+      session: { secret: config.sessionSecret() },
+    };
+  },
+});
+
+const queryFieldFilterModule = {
+  provide: APP_FILTER,
+  useClass: QueryFailedErrorFilter,
+};
+
+const genericErrorFilterModule = {
+  provide: APP_FILTER,
+  useClass: AxiosErrorFilter,
+};
+
+const classSerializerInterceptorModule = {
+  provide: APP_INTERCEPTOR,
+  useClass: ClassSerializerInterceptor,
+};
+
+export const dbModule = TypeOrmModule.forRootAsync({
+  useFactory: (config: Config) => ({
+    type: 'postgres',
+    host: config.databaseHost(),
+    port: config.databasePort(),
+    username: config.databaseUsername(),
+    password: config.databasePassword(),
+    database: config.databaseName(),
+    entities: [User],
+    synchronize: true,
+    logging: false,
+    ssl: config.databaseDisableSsl() != 'true',
+    namingStrategy: new SnakeNamingStrategy(),
+  }),
+  inject: [Config],
+});
+
+@Module({
+  imports: [
+    UtilsModule,
+    dbModule,
+    UsersModule,
+    cookieSessionModule,
+    AuthModule,
+    MailModule,
+  ],
+  controllers: [HealthController],
+  providers: [
+    classSerializerInterceptorModule,
+    genericErrorFilterModule,
+    queryFieldFilterModule,
+  ],
+})
+export class AppModule {}
