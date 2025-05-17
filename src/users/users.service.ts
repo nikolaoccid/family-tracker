@@ -5,12 +5,14 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { HashService } from './hash.service';
 import { User } from './user.entity';
+import { MailService } from '../mailer/mail.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private userRepository: Repository<User>,
     private hashService: HashService,
+    private mailService: MailService,
   ) {}
 
   async create(createUserDto: CreateUserDto) {
@@ -36,6 +38,10 @@ export class UsersService {
   }
 
   async resetPassword(email: string) {
-    //TODO send email to reset password
+    const user = await this.userRepository.findOneBy({ email });
+    if (!user) {
+      throw new Error('User not found');
+    }
+    await this.mailService.sendResetPasswordEmail(user.id);
   }
 }

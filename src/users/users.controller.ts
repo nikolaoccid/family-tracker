@@ -12,13 +12,17 @@ import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorat
 import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
+import { MailService } from '../mailer/mail.service';
 
 @Controller('users')
 @ApiTags('Users')
 @ApiBearerAuth()
 @UseInterceptors(ClassSerializerInterceptor)
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly mailService: MailService,
+  ) {}
 
   @Get()
   async getAll() {
@@ -32,7 +36,12 @@ export class UsersController {
 
   @Post()
   async create(@Body() createUserDto: CreateUserDto) {
-    return await this.usersService.create(createUserDto);
+    const user = await this.usersService.create(createUserDto);
+    if (user) {
+      await this.mailService.sendConfirmAccountEmail(user.id);
+      console.log('mail sent');
+    }
+    return user;
   }
   @Post('reset-password')
   async resetPassword(@Body('email') email: string) {

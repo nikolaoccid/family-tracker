@@ -9,6 +9,8 @@ export class MailTemplateService {
     const link = `${this.baseWebUrl}/confirm?userId=${userId}&token=${token}`;
     const deepLink = `${this.baseAppScheme}confirm?userId=${userId}&token=${token}`;
 
+    console.log('deepLink', deepLink);
+
     return {
       subject: 'Confirm your Family Tracker account',
       template: 'confirm-account',
