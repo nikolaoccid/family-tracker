@@ -7,7 +7,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 @Controller('location')
 export class LocationController {
   @Post()
-  async sendLocation(@Body() location: Location, @Req() req: Request) {
+  sendLocation(@Body() location: Location, @Req() req: Request) {
     const user = (req as any).user;
     console.log('user', user);
 
