@@ -12,6 +12,8 @@ import { AxiosErrorFilter } from '../axios-error.filter';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mailer/mail.module';
+import { FamilyController } from './controllers/family.controller';
+import { LocationController } from './controllers/location.controller';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -63,7 +65,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     AuthModule,
     MailModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, FamilyController, LocationController],
   providers: [
     classSerializerInterceptorModule,
     genericErrorFilterModule,

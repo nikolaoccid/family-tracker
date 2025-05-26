@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class MailTemplateService {
   private readonly baseWebUrl = 'https://family-tracker.app';
-  private readonly baseAppScheme = 'family-tracker://';
+  private readonly baseAppScheme = 'app.familytracker://';
 
   buildConfirmAccountTemplate(userId: string, token: string) {
     const link = `${this.baseWebUrl}/confirm?userId=${userId}&token=${token}`;

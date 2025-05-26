@@ -1,4 +1,9 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import {
+  forwardRef,
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+} from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
 import { HashService } from '../users/hash.service';
@@ -9,7 +14,7 @@ import { AuthService } from './auth.service';
 import { JwtService } from './jwt.service';
 
 @Module({
-  imports: [UsersModule],
+  imports: [forwardRef(() => UsersModule)],
   providers: [
     AuthService,
     HashService,
@@ -20,6 +25,6 @@ import { JwtService } from './jwt.service';
     JwtService,
   ],
   controllers: [AuthController],
-  exports: [JwtService],
+  exports: [JwtService, HashService],
 })
 export class AuthModule {}

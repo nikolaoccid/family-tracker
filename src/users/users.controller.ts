@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Post,
+  UnauthorizedException,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -13,6 +14,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
 import { MailService } from '../mailer/mail.service';
+import { JwtService } from '../auth/jwt.service';
+import { HashService } from './hash.service';
 
 @Controller('users')
 @ApiTags('Users')
@@ -21,7 +24,8 @@ import { MailService } from '../mailer/mail.service';
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly mailService: MailService,
+    private readonly jwtService: JwtService,
+    private readonly hashService: HashService,
   ) {}
 
   @Get()
@@ -36,15 +40,52 @@ export class UsersController {
 
   @Post()
   async create(@Body() createUserDto: CreateUserDto) {
-    const user = await this.usersService.create(createUserDto);
-    if (user) {
-      await this.mailService.sendConfirmAccountEmail(user.id);
-      console.log('mail sent');
+    const existingUser = await this.usersService.getByEmail(
+      createUserDto.email,
+    );
+    let user: User;
+
+    if (existingUser) {
+      const isPasswordMatch = await this.hashService.isMatch(
+        createUserDto.password,
+        existingUser.passwordHash,
+      );
+      if (!isPasswordMatch) {
+        throw new UnauthorizedException(
+          "Password does not match the existing user's password",
+        );
+      }
+      user = existingUser;
+    } else {
+      const newUser = await this.usersService.create(createUserDto);
+      if (newUser) {
+        //TODO return
+        // await this.mailService.sendConfirmAccountEmail(newUser.id);
+        console.log('mail sent');
+      }
+      user = newUser;
     }
-    return user;
+
+    if (!user) {
+      throw new UnauthorizedException('User not created');
+    }
+
+    return {
+      user,
+      token: this.jwtService.sign(user),
+    };
   }
+
   @Post('reset-password')
   async resetPassword(@Body('email') email: string) {
     return await this.usersService.resetPassword(email);
+  }
+
+  @Post('complete-reset')
+  async completePasswordReset(
+    @Body('token') token: string,
+    @Body('newPassword') newPassword: string,
+  ) {
+    return await this.usersService.completePasswordReset(token, newPassword);
   }
 }

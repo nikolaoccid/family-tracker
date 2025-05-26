@@ -47,6 +47,6 @@ export class AuthController {
     if (!user) {
       throw new UnauthorizedException('Invalid username or password');
     }
-    return { token: this.jwtService.sign(user) };
+    return { user: user, token: this.jwtService.sign(user) };
   }
 }

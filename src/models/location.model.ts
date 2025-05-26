@@ -1,15 +1,27 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsNumber, IsOptional, IsString, IsNotEmpty } from 'class-validator';
 
 export class Location {
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  latitude: string;
+  latitude: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  longitude: number;
 
   @IsString()
   @IsNotEmpty()
-  longitude: string;
+  timestamp: string;
 
-  @IsString()
-  @IsNotEmpty()
-  userId: string;
-} 
+  @IsNumber()
+  @IsOptional()
+  accuracy?: number;
+
+  @IsNumber()
+  @IsOptional()
+  speed?: number;
+
+  @IsNumber()
+  @IsOptional()
+  heading?: number;
+}
