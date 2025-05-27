@@ -1,0 +1,68 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { User } from '../users/user.entity';
+
+export type AlertType =
+  | 'emergency'
+  | 'zone_exit'
+  | 'zone_entry'
+  | 'low_battery'
+  | 'heading_home';
+
+@Entity('alerts')
+export class Alert {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({
+    type: 'enum',
+    enum: [
+      'emergency',
+      'zone_exit',
+      'zone_entry',
+      'low_battery',
+      'heading_home',
+    ],
+  })
+  type: AlertType;
+
+  @ManyToOne(() => User, (user) => user.alerts, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
+  user: User;
+
+  @Column()
+  userId: string;
+
+  @Column()
+  message: string;
+
+  @Column('float', { nullable: true })
+  latitude?: number;
+
+  @Column('float', { nullable: true })
+  longitude?: number;
+
+  @Column('float', { nullable: true })
+  accuracy?: number;
+
+  @Column('float', { nullable: true })
+  speed?: number;
+
+  @Column('float', { nullable: true })
+  heading?: number;
+
+  @Column({ type: 'timestamp', nullable: true })
+  locationTimestamp?: Date;
+
+  @CreateDateColumn({ name: 'timestamp' })
+  timestamp: Date;
+
+  @Column({ default: false })
+  read: boolean;
+}

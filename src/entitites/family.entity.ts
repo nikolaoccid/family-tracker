@@ -1,0 +1,37 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToMany,
+  CreateDateColumn,
+  JoinColumn,
+} from 'typeorm';
+import { User } from '../users/user.entity';
+import { FamilyMember } from './family-member.entity';
+import { SafeZone } from './safe-zone.entity';
+
+@Entity('families')
+export class Family {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  name: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'ownerId' })
+  owner: User;
+
+  @Column()
+  ownerId: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @OneToMany(() => FamilyMember, (member) => member.family)
+  members: FamilyMember[];
+
+  @OneToMany(() => SafeZone, (safeZone) => safeZone.family)
+  safeZones: SafeZone[];
+}

@@ -1,0 +1,64 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { Family } from './family.entity';
+import { User } from '../users/user.entity';
+
+export type MemberRole = 'admin' | 'member';
+
+@Entity('family_members')
+export class FamilyMember {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @ManyToOne(() => Family, (family) => family.members, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'familyId' })
+  family: Family;
+
+  @Column()
+  familyId: string;
+
+  @ManyToOne(() => User, (user) => user.familyMemberships, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'userId' })
+  user: User;
+
+  @Column()
+  userId: string;
+
+  @Column({ type: 'enum', enum: ['admin', 'member'], default: 'member' })
+  role: MemberRole;
+
+  @Column({ default: true })
+  isSharing: boolean;
+
+  @Column({ type: 'float', nullable: true })
+  batteryLevel?: number;
+
+  @Column({ nullable: true })
+  lastSeen?: Date;
+
+  // 🔽 Real-time location snapshot (latest known)
+  @Column({ type: 'float', nullable: true })
+  latitude?: number;
+
+  @Column({ type: 'float', nullable: true })
+  longitude?: number;
+
+  @Column({ type: 'timestamp', nullable: true })
+  locationTimestamp?: Date;
+
+  @Column({ type: 'float', nullable: true })
+  accuracy?: number;
+
+  @Column({ type: 'float', nullable: true })
+  speed?: number;
+
+  @Column({ type: 'float', nullable: true })
+  heading?: number;
+}
