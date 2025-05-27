@@ -7,10 +7,22 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { MailModule } from '../mailer/mail.module';
 import { AuthModule } from '../auth/auth.module';
+import { Family } from '../entitites/family.entity';
+import { FamilyMember } from '../entitites/family-member.entity';
+import { SafeZone } from '../entitites/safe-zone.entity';
+import { Alert } from '../entitites/alert.entity';
+import { LocationHistory } from '../entitites/location-history.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([
+      User,
+      Family,
+      FamilyMember,
+      SafeZone,
+      Alert,
+      LocationHistory,
+    ]),
     forwardRef(() => MailModule),
     forwardRef(() => AuthModule),
   ],

@@ -6,7 +6,7 @@ export class MailController {
   constructor(private readonly mailService: MailService) {}
 
   @Post('send')
-  async sendEmail(@Body('userId') userId: number) {
+  async sendEmail(@Body('userId') userId: string) {
     return this.mailService.sendConfirmAccountEmail(userId);
   }
 }

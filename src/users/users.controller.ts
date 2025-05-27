@@ -10,12 +10,12 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
-import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
 import { MailService } from '../mailer/mail.service';
 import { JwtService } from '../auth/jwt.service';
 import { HashService } from './hash.service';
+import { CreateUserDto } from '../models/user.model';
 
 @Controller('users')
 @ApiTags('Users')

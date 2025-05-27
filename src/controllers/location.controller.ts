@@ -1,13 +1,13 @@
 import { Controller, Post, Body, Get, Param, Req } from '@nestjs/common';
-import { Location } from '../models/location.model';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { LocationDto } from '../models/location.model';
 
 @ApiTags('Location')
 @ApiBearerAuth()
 @Controller('location')
 export class LocationController {
   @Post()
-  sendLocation(@Body() location: Location, @Req() req: Request) {
+  sendLocation(@Body() location: LocationDto, @Req() req: Request) {
     const user = (req as any).user;
     console.log('user', user);
 

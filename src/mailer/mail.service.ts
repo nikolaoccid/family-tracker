@@ -19,7 +19,7 @@ export class MailService {
     private readonly usersService: UsersService,
   ) {}
 
-  async sendConfirmAccountEmail(userId: number) {
+  async sendConfirmAccountEmail(userId: string) {
     const user = await this.usersService.getById(userId);
     if (!user) {
       throw new NotFoundException('User not found');
@@ -39,7 +39,7 @@ export class MailService {
     });
   }
 
-  async sendResetPasswordEmail(userId: number) {
+  async sendResetPasswordEmail(userId: string) {
     const user = await this.usersService.getById(userId);
     if (!user) {
       throw new NotFoundException('User not found');

@@ -14,6 +14,11 @@ import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mailer/mail.module';
 import { FamilyController } from './controllers/family.controller';
 import { LocationController } from './controllers/location.controller';
+import { FamilyMember } from './entitites/family-member.entity';
+import { Family } from './entitites/family.entity';
+import { LocationHistory } from './entitites/location-history.entity';
+import { SafeZone } from './entitites/safe-zone.entity';
+import { Alert } from './entitites/alert.entity';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -47,7 +52,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     username: config.databaseUsername(),
     password: config.databasePassword(),
     database: config.databaseName(),
-    entities: [User],
+    entities: [User, Family, FamilyMember, LocationHistory, SafeZone, Alert],
     synchronize: true,
     logging: false,
     ssl: config.databaseDisableSsl() != 'true',

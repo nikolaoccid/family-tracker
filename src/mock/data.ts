@@ -18,7 +18,6 @@ export const currentUser: User = {
   hasNotificationsEnabled: true,
   hasLocationEnabled: true,
 };
-
 export const familyMembers: FamilyMember[] = [
   {
     id: '1',
@@ -105,7 +104,6 @@ export const familyMembers: FamilyMember[] = [
     hasLocationEnabled: true,
   },
 ];
-
 export const family: Family = {
   id: '1',
   name: 'Doe Family',

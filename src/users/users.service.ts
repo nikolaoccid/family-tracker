@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { CreateUserDto } from './dto/create-user.dto';
 import { HashService } from './hash.service';
 import { User } from './user.entity';
 import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
+import { CreateUserDto } from '../models/user.model';
 
 @Injectable()
 export class UsersService {
@@ -20,7 +20,7 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     const user = new User();
     user.email = createUserDto.email;
-    user.name = createUserDto.name;
+    user.name = createUserDto.name ?? 'User';
     user.passwordHash = await this.hashService.hashPassword(
       createUserDto.password,
     );
@@ -35,7 +35,7 @@ export class UsersService {
     return await this.userRepository.findOneBy({ email });
   }
 
-  async getById(id: number) {
+  async getById(id: string) {
     return await this.userRepository.findOneBy({ id });
   }
 
@@ -54,7 +54,7 @@ export class UsersService {
       throw new Error('Invalid or expired token');
     }
 
-    const user = await this.getById(parseInt(validToken.userId, 10));
+    const user = await this.getById(validToken.userId);
     if (!user) {
       throw new Error('User not found');
     }

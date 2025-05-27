@@ -1,10 +1,22 @@
-import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
-import { SafeZone } from '../models/safe-zone.model';
+import {
+  Controller,
+  Post,
+  Get,
+  Put,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
+import { SafeZone } from '../types';
+import {
+  CreateSafeZoneDto,
+  UpdateSafeZoneDto,
+} from '../models/safe-zone.model';
 
 @Controller('safe-zone')
 export class SafeZoneController {
   @Post()
-  async createSafeZone(@Body() safeZone: SafeZone) {
+  async createSafeZone(@Body() safeZone: CreateSafeZoneDto) {
     // Logic to create safe zone
   }
 
@@ -14,7 +26,10 @@ export class SafeZoneController {
   }
 
   @Put(':safeZoneId')
-  async updateSafeZone(@Param('safeZoneId') safeZoneId: string, @Body() safeZone: SafeZone) {
+  async updateSafeZone(
+    @Param('safeZoneId') safeZoneId: string,
+    @Body() safeZone: UpdateSafeZoneDto,
+  ) {
     // Logic to update safe zone
   }
 
@@ -22,4 +37,4 @@ export class SafeZoneController {
   async deleteSafeZone(@Param('safeZoneId') safeZoneId: string) {
     // Logic to delete safe zone
   }
-} 
+}

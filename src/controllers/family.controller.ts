@@ -26,6 +26,7 @@ export class FamilyController {
 
   @Post()
   createFamily(@Body() body: { name: string }) {
+    //TODO on creating family user creating should be added as admin!
     this.currentFamily = {
       ...this.currentFamily,
       name: body.name,
@@ -131,5 +132,13 @@ export class FamilyController {
       throw new NotFoundException('Family not found');
     }
     return this.zoneList;
+  }
+
+  @Delete(':familyId')
+  deleteFamily(@Param('familyId') familyId: string) {
+    if (this.currentFamily.id !== familyId) {
+      throw new NotFoundException('Family not found');
+    }
+    return { message: 'Family deleted successfully' };
   }
 }
