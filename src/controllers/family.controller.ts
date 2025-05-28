@@ -6,139 +6,73 @@ import {
   Delete,
   Param,
   Body,
-  NotFoundException,
+  Req,
 } from '@nestjs/common';
-import { family, familyMembers, alerts, safeZones } from '../mock/data';
+import { FamilyService } from '../services/family.service';
+import { CreateFamilyDto, UpdateFamilyDto } from '../models/family.model';
+import {
+  AddFamilyMemberDto,
+  ToggleLocationSharingDto,
+  UpdateFamilyMemberRoleDto,
+} from '../models/family-member.model';
+import { RequestType } from '../auth/types/request.type';
+import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller('family')
 export class FamilyController {
-  private currentFamily = { ...family };
-  private alertList = [...alerts];
-  private zoneList = [...safeZones];
+  constructor(private readonly familyService: FamilyService) {}
 
   @Get(':familyId')
-  getFamily(@Param('familyId') familyId: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    return this.currentFamily;
+  getFamily(@AuthenticatedUser() user: User, @Param('familyId') id: string) {
+    return this.familyService.getFamily(id, user.id);
   }
 
   @Post()
-  createFamily(@Body() body: { name: string }) {
-    //TODO on creating family user creating should be added as admin!
-    this.currentFamily = {
-      ...this.currentFamily,
-      name: body.name,
-      createdAt: new Date().toISOString(),
-    };
-    return this.currentFamily;
+  createFamily(@AuthenticatedUser() user: User, @Body() dto: CreateFamilyDto) {
+    return this.familyService.createFamily(dto, user.id);
   }
 
   @Put(':familyId')
-  updateFamily(
-    @Param('familyId') familyId: string,
-    @Body() body: Partial<typeof family>,
-  ) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    this.currentFamily = { ...this.currentFamily, ...body };
-    return this.currentFamily;
-  }
-
-  @Post(':familyId/members')
-  addMember(@Param('familyId') familyId: string, @Body('email') email: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    const newMember = familyMembers.find((m) => m.email === email);
-    if (
-      newMember &&
-      !this.currentFamily.members.find((m) => m.email === email)
-    ) {
-      this.currentFamily.members.push(newMember);
-    }
-    return this.currentFamily;
-  }
-
-  @Delete(':familyId/members/:memberId')
-  removeMember(
-    @Param('familyId') familyId: string,
-    @Param('memberId') memberId: string,
-  ) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    this.currentFamily.members = this.currentFamily.members.filter(
-      (m) => m.id !== memberId,
-    );
-    return this.currentFamily;
-  }
-
-  @Put(':familyId/members/:memberId/role')
-  updateRole(
-    @Param('familyId') familyId: string,
-    @Param('memberId') memberId: string,
-    @Body('role') role: 'admin' | 'member',
-  ) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    this.currentFamily.members = this.currentFamily.members.map((m) =>
-      m.id === memberId ? { ...m, role } : m,
-    );
-    return this.currentFamily;
-  }
-
-  @Put(':familyId/location-sharing')
-  toggleLocationSharing(
-    @Param('familyId') familyId: string,
-    @Body('isSharing') isSharing: boolean,
-  ) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    this.currentFamily.members = this.currentFamily.members.map((m) => ({
-      ...m,
-      isSharing,
-    }));
-    return this.currentFamily;
-  }
-
-  @Get(':familyId/locations')
-  getFamilyLocations(@Param('familyId') familyId: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    return this.currentFamily.members.map(({ id, location, lastSeen }) => ({
-      id,
-      location,
-      lastSeen,
-    }));
-  }
-
-  @Get(':familyId/alerts')
-  getFamilyAlerts(@Param('familyId') familyId: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    return this.alertList;
-  }
-
-  @Get(':familyId/safe-zones')
-  getSafeZones(@Param('familyId') familyId: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    return this.zoneList;
+  updateFamily(@Param('familyId') id: string, @Body() dto: UpdateFamilyDto) {
+    return this.familyService.updateFamily(id, dto);
   }
 
   @Delete(':familyId')
-  deleteFamily(@Param('familyId') familyId: string) {
-    if (this.currentFamily.id !== familyId) {
-      throw new NotFoundException('Family not found');
-    }
-    return { message: 'Family deleted successfully' };
+  deleteFamily(@Param('familyId') id: string) {
+    return this.familyService.deleteFamily(id);
+  }
+
+  @Post(':familyId/members')
+  addMember(@Param('familyId') id: string, @Body() body: AddFamilyMemberDto) {
+    // Mock logic, replace with user lookup in production
+    return this.familyService.addMember(id, body.email); // treating email as userId for now
+  }
+
+  @Delete(':familyId/members/:userId')
+  removeMember(@Param('familyId') id: string, @Param('userId') userId: string) {
+    return this.familyService.removeMember(id, userId);
+  }
+
+  @Put(':familyId/members/:userId/role')
+  updateRole(
+    @Param('familyId') id: string,
+    @Param('userId') userId: string,
+    @Body() dto: UpdateFamilyMemberRoleDto,
+  ) {
+    return this.familyService.updateRole(id, userId, dto.role);
+  }
+
+  @Put(':familyId/location-sharing')
+  toggleSharing(
+    @Req() req,
+    @Param('familyId') id: string,
+    @Body() dto: ToggleLocationSharingDto,
+  ) {
+    return this.familyService.toggleLocationSharing(
+      id,
+      req.user.id,
+      dto.isSharing,
+    );
   }
 }
