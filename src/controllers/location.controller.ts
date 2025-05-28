@@ -1,29 +1,36 @@
-import { Controller, Post, Body, Get, Param, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { LocationDto } from '../models/location.model';
+import { Controller, Post, Get, Body, Param, Req, Query } from '@nestjs/common';
+import { LocationService } from '../services/location.service';
+import { GetLocationHistoryDto, LocationDto } from '../models/location.model';
+import { UpdateBatteryDto } from '../models/battery.model';
+import { RequestType } from '../auth/types/request.type';
 
-@ApiTags('Location')
-@ApiBearerAuth()
-@Controller('location')
+@Controller()
 export class LocationController {
-  @Post()
-  sendLocation(@Body() location: LocationDto, @Req() req: Request) {
-    const user = (req as any).user;
-    console.log('user', user);
+  constructor(private readonly locationService: LocationService) {}
 
-    console.log('Received location:', location);
-    return { status: 'Location received successfully' };
+  @Post('/location')
+  reportLocation(@Req() req: RequestType, @Body() dto: LocationDto) {
+    if (!req.user || !req.user.id) {
+      throw new Error('User not authenticated');
+    }
+    return this.locationService.reportLocation(req.user.id, dto);
   }
 
-  @Get('family/:familyId/locations')
-  async getFamilyLocations(@Param('familyId') familyId: string) {
-    // Logic to get family locations
+  @Get('/family/:familyId/locations')
+  getFamilyLocations(@Param('familyId') familyId: string) {
+    return this.locationService.getFamilyLocations(familyId);
   }
 
-  @Post('emergency')
-  async triggerEmergencyAlert(
-    @Body() body: { userId: string; location: Location },
+  @Get('/user/:userId/location-history')
+  getUserHistory(
+    @Param('userId') userId: string,
+    @Query() query: GetLocationHistoryDto,
   ) {
-    // Logic to trigger emergency alert
+    return this.locationService.getUserLocationHistory(userId, query);
+  }
+
+  @Post('/user/battery')
+  updateBattery(@Req() req, @Body() body: UpdateBatteryDto) {
+    return this.locationService.updateBatteryLevel(req.user.id, body.level);
   }
 }

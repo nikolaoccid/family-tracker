@@ -17,7 +17,7 @@ export enum UserRole {
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn('uuid') // Change to 'increment' if you want numeric IDs
+  @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ unique: true })
@@ -31,7 +31,7 @@ export class User {
   name: string;
 
   @Column({ default: UserRole.StandardUser })
-  role: UserRole;
+  userRole: UserRole;
 
   @Column({ default: false })
   isVerified: boolean;
@@ -65,4 +65,13 @@ export class User {
 
   @OneToMany(() => Alert, (alert) => alert.user)
   alerts: Alert[];
+
+  @Column({ nullable: true })
+  stripeCustomerId?: string;
+
+  @Column({ nullable: true })
+  stripeSubscriptionId?: string;
+
+  @Column({ nullable: true, type: 'timestamp' })
+  subscriptionValidUntil?: Date;
 }

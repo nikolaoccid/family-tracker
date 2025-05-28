@@ -1,40 +1,50 @@
 import {
   Controller,
-  Post,
   Get,
+  Post,
   Put,
   Delete,
-  Body,
   Param,
+  Body,
 } from '@nestjs/common';
-import { SafeZone } from '../types';
+import { SafeZoneService } from '../services/safe-zone.service';
 import {
   CreateSafeZoneDto,
+  ToggleSafeZoneStatusDto,
   UpdateSafeZoneDto,
 } from '../models/safe-zone.model';
 
-@Controller('safe-zone')
+@Controller()
 export class SafeZoneController {
-  @Post()
-  async createSafeZone(@Body() safeZone: CreateSafeZoneDto) {
-    // Logic to create safe zone
+  constructor(private readonly safeZoneService: SafeZoneService) {}
+
+  @Get('/family/:familyId/safe-zones')
+  getFamilyZones(@Param('familyId') familyId: string) {
+    return this.safeZoneService.getFamilyZones(familyId);
   }
 
-  @Get('family/:familyId/safe-zones')
-  async getSafeZones(@Param('familyId') familyId: string) {
-    // Logic to get safe zones
+  @Get('/safe-zone/:id')
+  getSafeZone(@Param('id') id: string) {
+    return this.safeZoneService.getSafeZone(id);
   }
 
-  @Put(':safeZoneId')
-  async updateSafeZone(
-    @Param('safeZoneId') safeZoneId: string,
-    @Body() safeZone: UpdateSafeZoneDto,
-  ) {
-    // Logic to update safe zone
+  @Post('/safe-zone')
+  createZone(@Body() dto: CreateSafeZoneDto) {
+    return this.safeZoneService.create(dto);
   }
 
-  @Delete(':safeZoneId')
-  async deleteSafeZone(@Param('safeZoneId') safeZoneId: string) {
-    // Logic to delete safe zone
+  @Put('/safe-zone/:id')
+  updateZone(@Param('id') id: string, @Body() dto: UpdateSafeZoneDto) {
+    return this.safeZoneService.update(id, dto);
+  }
+
+  @Put('/safe-zone/:id/status')
+  toggleStatus(@Param('id') id: string, @Body() dto: ToggleSafeZoneStatusDto) {
+    return this.safeZoneService.toggleStatus(id, dto.isActive);
+  }
+
+  @Delete('/safe-zone/:id')
+  deleteZone(@Param('id') id: string) {
+    return this.safeZoneService.delete(id);
   }
 }

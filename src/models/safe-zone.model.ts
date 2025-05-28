@@ -50,11 +50,11 @@ export class UpdateSafeZoneDto {
 
   @IsOptional()
   @IsLatitude()
-  centerLatitude?: number;
+  latitude?: number;
 
   @IsOptional()
   @IsLongitude()
-  centerLongitude?: number;
+  longitude?: number;
 
   @IsOptional()
   @IsArray()
@@ -64,4 +64,9 @@ export class UpdateSafeZoneDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+}
+
+export class ToggleSafeZoneStatusDto {
+  @IsBoolean()
+  isActive: boolean;
 }

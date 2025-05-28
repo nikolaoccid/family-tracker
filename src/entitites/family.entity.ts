@@ -29,7 +29,7 @@ export class Family {
   @CreateDateColumn()
   createdAt: Date;
 
-  @OneToMany(() => FamilyMember, (member) => member.family)
+  @OneToMany(() => FamilyMember, (member) => member.family, { eager: false })
   members: FamilyMember[];
 
   @OneToMany(() => SafeZone, (safeZone) => safeZone.family)

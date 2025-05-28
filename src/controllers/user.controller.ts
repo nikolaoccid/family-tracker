@@ -1,5 +1,5 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { UpdateUserDto } from '../models/user.model';
+import { Controller, Post, Body, Put, Req } from '@nestjs/common';
+import { SetStripeSubscriptionDto, UpdateUserDto } from '../models/user.model';
 
 @Controller('user')
 export class UserController {

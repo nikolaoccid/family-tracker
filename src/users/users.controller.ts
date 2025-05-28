@@ -4,6 +4,8 @@ import {
   Controller,
   Get,
   Post,
+  Put,
+  Req,
   UnauthorizedException,
   UseInterceptors,
 } from '@nestjs/common';
@@ -15,7 +17,7 @@ import { UsersService } from './users.service';
 import { MailService } from '../mailer/mail.service';
 import { JwtService } from '../auth/jwt.service';
 import { HashService } from './hash.service';
-import { CreateUserDto } from '../models/user.model';
+import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
 
 @Controller('users')
 @ApiTags('Users')
@@ -87,5 +89,10 @@ export class UsersController {
     @Body('newPassword') newPassword: string,
   ) {
     return await this.usersService.completePasswordReset(token, newPassword);
+  }
+
+  @Put('/user/stripe-subscription')
+  setStripeSubscription(@Req() req, @Body() dto: SetStripeSubscriptionDto) {
+    return this.usersService.setStripeSubscription(req.user.id, dto);
   }
 }

@@ -28,3 +28,17 @@ export class LocationDto {
   @IsNumber()
   heading?: number;
 }
+
+export class GetLocationHistoryDto {
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
+
+  @IsOptional()
+  @IsNumber()
+  limit?: number;
+}

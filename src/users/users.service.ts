@@ -6,7 +6,7 @@ import { HashService } from './hash.service';
 import { User } from './user.entity';
 import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
-import { CreateUserDto } from '../models/user.model';
+import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
 
 @Injectable()
 export class UsersService {
@@ -64,5 +64,16 @@ export class UsersService {
       message: 'Password has been reset successfully',
       userId: user.id,
     };
+  }
+
+  async setStripeSubscription(userId: string, dto: SetStripeSubscriptionDto) {
+    await this.userRepository.update(userId, {
+      stripeCustomerId: dto.stripeCustomerId,
+      stripeSubscriptionId: dto.stripeSubscriptionId,
+      subscriptionValidUntil: new Date(dto.subscriptionValidUntil),
+      isPremium: true,
+    });
+
+    return { success: true };
   }
 }

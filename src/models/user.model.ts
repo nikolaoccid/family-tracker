@@ -1,4 +1,10 @@
-import { IsEmail, IsOptional, IsString, IsBoolean } from 'class-validator';
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  IsBoolean,
+  IsDateString,
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsEmail()
@@ -40,4 +46,15 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean()
   hasLocationEnabled?: boolean;
+}
+
+export class SetStripeSubscriptionDto {
+  @IsString()
+  stripeCustomerId: string;
+
+  @IsString()
+  stripeSubscriptionId: string;
+
+  @IsDateString()
+  subscriptionValidUntil: string;
 }

@@ -16,7 +16,7 @@ export class FamilyMember {
   id: string;
 
   @ManyToOne(() => Family, (family) => family.members, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'familyId' })
+  @JoinColumn({ name: 'family_id' })
   family: Family;
 
   @Column()
@@ -25,7 +25,7 @@ export class FamilyMember {
   @ManyToOne(() => User, (user) => user.familyMemberships, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
   @Column()

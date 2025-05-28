@@ -19,6 +19,12 @@ import { Family } from './entitites/family.entity';
 import { LocationHistory } from './entitites/location-history.entity';
 import { SafeZone } from './entitites/safe-zone.entity';
 import { Alert } from './entitites/alert.entity';
+import { AlertController } from './controllers/alert.controller';
+import { AlertService } from './services/alert.services';
+import { FamilyService } from './services/family.service';
+import { LocationService } from './services/location.service';
+import { SafeZoneService } from './services/safe-zone.service';
+import { SafeZoneController } from './controllers/safe-zone.controller';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -43,7 +49,7 @@ const classSerializerInterceptorModule = {
   provide: APP_INTERCEPTOR,
   useClass: ClassSerializerInterceptor,
 };
-
+const entities = [User, Family, FamilyMember, LocationHistory, SafeZone, Alert];
 export const dbModule = TypeOrmModule.forRootAsync({
   useFactory: (config: Config) => ({
     type: 'postgres',
@@ -52,7 +58,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     username: config.databaseUsername(),
     password: config.databasePassword(),
     database: config.databaseName(),
-    entities: [User, Family, FamilyMember, LocationHistory, SafeZone, Alert],
+    entities: entities,
     synchronize: true,
     logging: false,
     ssl: config.databaseDisableSsl() != 'true',
@@ -69,12 +75,23 @@ export const dbModule = TypeOrmModule.forRootAsync({
     cookieSessionModule,
     AuthModule,
     MailModule,
+    TypeOrmModule.forFeature(entities),
   ],
-  controllers: [HealthController, FamilyController, LocationController],
+  controllers: [
+    HealthController,
+    FamilyController,
+    LocationController,
+    AlertController,
+    SafeZoneController,
+  ],
   providers: [
     classSerializerInterceptorModule,
     genericErrorFilterModule,
     queryFieldFilterModule,
+    AlertService,
+    FamilyService,
+    LocationService,
+    SafeZoneService,
   ],
 })
 export class AppModule {}
