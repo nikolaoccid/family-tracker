@@ -58,12 +58,12 @@ export class FamilyController {
   }
 
   @Put(':familyId/members/:userId/role')
-  updateRole(
+  async updateRole(
     @Param('familyId') id: string,
     @Param('userId') userId: string,
     @Body() dto: UpdateFamilyMemberRoleDto,
   ) {
-    return this.familyService.updateRole(id, userId, dto.role);
+    return await this.familyService.updateRole(id, userId, dto.role);
   }
 
   @Put(':familyId/location-sharing')
@@ -84,12 +84,9 @@ export class FamilyController {
     @AuthenticatedUser() user: User,
     @Body() familyInviteDto: FamilyInviteDto,
   ) {
-    const res = await this.familyService.verifyToken(
-      familyInviteDto.inviteToken,
-    );
-    console.log('verifyInviteToken response:', res);
-    return res;
+    return await this.familyService.verifyToken(familyInviteDto.inviteToken);
   }
+
   @Post('accept')
   async acceptInviteToken(
     @AuthenticatedUser() user: User,

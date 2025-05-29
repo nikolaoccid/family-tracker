@@ -27,7 +27,6 @@ export class FamilyService {
       .orWhere('member.userId = :userId', { userId })
       .getOne();
 
-    console.log('member', userFamilyMember);
     const family = await this.familyRepo.findOne({
       where: { id: userFamilyMember ? userFamilyMember.familyId : familyId },
     });
@@ -46,10 +45,7 @@ export class FamilyService {
 
   async createFamily(dto: CreateFamilyDto, userId: string) {
     const family = this.familyRepo.create({ ...dto, ownerId: userId });
-    console.log('family', family);
-
-    const fam = await this.familyRepo.save(family);
-    console.log('fam', fam);
+    await this.familyRepo.save(family);
 
     const member = this.memberRepo.create({
       familyId: family.id,
@@ -61,10 +57,7 @@ export class FamilyService {
     await this.memberRepo.save(member);
 
     const familyMembers = await this.memberRepo.findBy({ familyId: family.id });
-    console.log('family members', familyMembers);
     family.members = familyMembers ?? [];
-
-    console.log('family with members', family);
 
     return family;
   }
@@ -75,7 +68,6 @@ export class FamilyService {
   }
 
   async deleteFamily(familyId: string) {
-    console.log('delete family', familyId);
     await this.memberRepo.delete({ familyId: familyId });
     return await this.familyRepo.delete(familyId);
   }
@@ -123,7 +115,8 @@ export class FamilyService {
   }
 
   async updateRole(familyId: string, userId: string, role: 'admin' | 'member') {
-    return this.memberRepo.update({ familyId, userId }, { role: role });
+    await this.memberRepo.update({ familyId, userId }, { role: role });
+    return this.getFamily(familyId);
   }
 
   async toggleLocationSharing(
@@ -138,11 +131,11 @@ export class FamilyService {
     try {
       const token = this.mailJwtService.verifyFamilyInvite(inviteToken);
       const family = await this.familyRepo.findOneBy({ id: token.familyId });
-      console.log('token', token);
-      console.log('family', family);
+
       if (!family || !token) {
         throw new NotFoundException('Invalid token');
       }
+
       return {
         familyId: family?.id,
         familyName: family?.name,
@@ -165,9 +158,9 @@ export class FamilyService {
       if (!familyMember) {
         throw new NotFoundException('Invalid token');
       }
-      await this.memberRepo.update(familyMember.id, {
+      return await this.memberRepo.update(familyMember.id, {
         userId: userId,
-        invitedEmail: undefined,
+        invitedEmail: null,
       });
     } catch (e) {
       throw new NotFoundException('Invalid invite token');

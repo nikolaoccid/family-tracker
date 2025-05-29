@@ -31,8 +31,8 @@ export class FamilyMember {
   @Column('uuid', { name: 'user_id', nullable: true })
   userId: string | null;
 
-  @Column({ nullable: true })
-  invitedEmail: string;
+  @Column({ type: 'varchar', nullable: true })
+  invitedEmail: string | null;
 
   @Column({ type: 'enum', enum: ['admin', 'member'], default: 'member' })
   role: MemberRole;

@@ -48,7 +48,6 @@ export class UsersService {
   }
 
   async completePasswordReset(token: string, newPassword: string) {
-    console.log('about to reset password', newPassword);
     const validToken = this.mailJwtService.verify(token);
     if (!validToken || !validToken.userId) {
       throw new Error('Invalid or expired token');
