@@ -19,7 +19,7 @@ export class SafeZoneService {
   }
 
   async create(dto: Partial<SafeZone>) {
-    const zone = await this.safeZoneRepo.create(dto);
+    const zone = this.safeZoneRepo.create(dto);
     return await this.safeZoneRepo.save(zone);
   }
 
