@@ -9,7 +9,6 @@ import { Family } from './family.entity';
 import { User } from '../users/user.entity';
 
 export type MemberRole = 'admin' | 'member';
-
 @Entity('family_members')
 export class FamilyMember {
   @PrimaryGeneratedColumn('uuid')
@@ -19,17 +18,21 @@ export class FamilyMember {
   @JoinColumn({ name: 'family_id' })
   family: Family;
 
-  @Column()
+  @Column('uuid', { name: 'family_id' })
   familyId: string;
 
   @ManyToOne(() => User, (user) => user.familyMemberships, {
     onDelete: 'CASCADE',
+    nullable: true,
   })
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user: User | null;
 
-  @Column()
-  userId: string;
+  @Column('uuid', { name: 'user_id', nullable: true })
+  userId: string | null;
+
+  @Column({ nullable: true })
+  invitedEmail: string;
 
   @Column({ type: 'enum', enum: ['admin', 'member'], default: 'member' })
   role: MemberRole;
@@ -43,7 +46,6 @@ export class FamilyMember {
   @Column({ nullable: true })
   lastSeen?: Date;
 
-  // 🔽 Real-time location snapshot (latest known)
   @Column({ type: 'float', nullable: true })
   latitude?: number;
 

@@ -10,3 +10,8 @@ export class UpdateFamilyDto {
   @IsString()
   name?: string;
 }
+
+export class FamilyInviteDto {
+  @IsString()
+  inviteToken: string;
+}

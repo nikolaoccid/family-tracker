@@ -9,7 +9,11 @@ import {
   Req,
 } from '@nestjs/common';
 import { FamilyService } from '../services/family.service';
-import { CreateFamilyDto, UpdateFamilyDto } from '../models/family.model';
+import {
+  CreateFamilyDto,
+  FamilyInviteDto,
+  UpdateFamilyDto,
+} from '../models/family.model';
 import {
   AddFamilyMemberDto,
   ToggleLocationSharingDto,
@@ -45,8 +49,7 @@ export class FamilyController {
 
   @Post(':familyId/members')
   addMember(@Param('familyId') id: string, @Body() body: AddFamilyMemberDto) {
-    // Mock logic, replace with user lookup in production
-    return this.familyService.addMember(id, body.email); // treating email as userId for now
+    return this.familyService.inviteMember(id, body.email);
   }
 
   @Delete(':familyId/members/:userId')
@@ -73,6 +76,28 @@ export class FamilyController {
       id,
       req.user.id,
       dto.isSharing,
+    );
+  }
+
+  @Post('verify')
+  async verifyInviteToken(
+    @AuthenticatedUser() user: User,
+    @Body() familyInviteDto: FamilyInviteDto,
+  ) {
+    const res = await this.familyService.verifyToken(
+      familyInviteDto.inviteToken,
+    );
+    console.log('verifyInviteToken response:', res);
+    return res;
+  }
+  @Post('accept')
+  async acceptInviteToken(
+    @AuthenticatedUser() user: User,
+    @Body() familyInviteDto: FamilyInviteDto,
+  ) {
+    return await this.familyService.acceptToken(
+      familyInviteDto.inviteToken,
+      user.id,
     );
   }
 }

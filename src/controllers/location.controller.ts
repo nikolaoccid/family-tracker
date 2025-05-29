@@ -3,17 +3,16 @@ import { LocationService } from '../services/location.service';
 import { GetLocationHistoryDto, LocationDto } from '../models/location.model';
 import { UpdateBatteryDto } from '../models/battery.model';
 import { RequestType } from '../auth/types/request.type';
+import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller()
 export class LocationController {
   constructor(private readonly locationService: LocationService) {}
 
   @Post('/location')
-  reportLocation(@Req() req: RequestType, @Body() dto: LocationDto) {
-    if (!req.user || !req.user.id) {
-      throw new Error('User not authenticated');
-    }
-    return this.locationService.reportLocation(req.user.id, dto);
+  reportLocation(@AuthenticatedUser() user: User, @Body() dto: LocationDto) {
+    return this.locationService.reportLocation(user.id, dto);
   }
 
   @Get('/family/:familyId/locations')
@@ -30,7 +29,10 @@ export class LocationController {
   }
 
   @Post('/user/battery')
-  updateBattery(@Req() req, @Body() body: UpdateBatteryDto) {
-    return this.locationService.updateBatteryLevel(req.user.id, body.level);
+  updateBattery(
+    @AuthenticatedUser() user: User,
+    @Body() body: UpdateBatteryDto,
+  ) {
+    return this.locationService.updateBatteryLevel(user.id, body.level);
   }
 }

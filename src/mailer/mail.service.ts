@@ -58,4 +58,22 @@ export class MailService {
       context: template.context,
     });
   }
+
+  async sendFamilyInvitationEmail(invitedEmail: string, familyId: string) {
+    const token = this.mailJwtService.signFamilyInvite(
+      familyId,
+      invitedEmail.toString(),
+    );
+    const template = this.templateService.buildFamilyInviteTemplate(
+      invitedEmail.toString(),
+      token,
+    );
+
+    return this.mailerService.sendMail({
+      to: invitedEmail,
+      subject: template.subject,
+      template: template.template,
+      context: template.context,
+    });
+  }
 }
