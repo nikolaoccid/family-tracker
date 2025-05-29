@@ -10,21 +10,22 @@ export class SafeZoneService {
     private readonly safeZoneRepo: Repository<SafeZone>,
   ) {}
 
-  getFamilyZones(familyId: string) {
-    return this.safeZoneRepo.find({ where: { familyId } });
+  async getFamilyZones(familyId: string) {
+    return await this.safeZoneRepo.find({ where: { familyId } });
   }
 
   getSafeZone(id: string) {
     return this.safeZoneRepo.findOne({ where: { id } });
   }
 
-  create(dto: Partial<SafeZone>) {
-    const zone = this.safeZoneRepo.create(dto);
-    return this.safeZoneRepo.save(zone);
+  async create(dto: Partial<SafeZone>) {
+    const zone = await this.safeZoneRepo.create(dto);
+    return await this.safeZoneRepo.save(zone);
   }
 
-  update(id: string, dto: Partial<SafeZone>) {
-    return this.safeZoneRepo.update(id, dto);
+  async update(id: string, dto: Partial<SafeZone>) {
+    await this.safeZoneRepo.update(id, dto);
+    return await this.safeZoneRepo.findOne({ where: { id: id } });
   }
 
   delete(id: string) {

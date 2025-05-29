@@ -19,32 +19,35 @@ export class SafeZoneController {
   constructor(private readonly safeZoneService: SafeZoneService) {}
 
   @Get('/family/:familyId/safe-zones')
-  getFamilyZones(@Param('familyId') familyId: string) {
-    return this.safeZoneService.getFamilyZones(familyId);
+  async getFamilyZones(@Param('familyId') familyId: string) {
+    return await this.safeZoneService.getFamilyZones(familyId);
   }
 
   @Get('/safe-zone/:id')
-  getSafeZone(@Param('id') id: string) {
-    return this.safeZoneService.getSafeZone(id);
+  async getSafeZone(@Param('id') id: string) {
+    return await this.safeZoneService.getSafeZone(id);
   }
 
   @Post('/safe-zone')
-  createZone(@Body() dto: CreateSafeZoneDto) {
-    return this.safeZoneService.create(dto);
+  async createZone(@Body() dto: CreateSafeZoneDto) {
+    return await this.safeZoneService.create(dto);
   }
 
   @Put('/safe-zone/:id')
-  updateZone(@Param('id') id: string, @Body() dto: UpdateSafeZoneDto) {
-    return this.safeZoneService.update(id, dto);
+  async updateZone(@Param('id') id: string, @Body() dto: UpdateSafeZoneDto) {
+    return await this.safeZoneService.update(id, dto);
   }
 
   @Put('/safe-zone/:id/status')
-  toggleStatus(@Param('id') id: string, @Body() dto: ToggleSafeZoneStatusDto) {
-    return this.safeZoneService.toggleStatus(id, dto.isActive);
+  async toggleStatus(
+    @Param('id') id: string,
+    @Body() dto: ToggleSafeZoneStatusDto,
+  ) {
+    return await this.safeZoneService.toggleStatus(id, dto.isActive);
   }
 
   @Delete('/safe-zone/:id')
-  deleteZone(@Param('id') id: string) {
-    return this.safeZoneService.delete(id);
+  async deleteZone(@Param('id') id: string) {
+    return await this.safeZoneService.delete(id);
   }
 }
