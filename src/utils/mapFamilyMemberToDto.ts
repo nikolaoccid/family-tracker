@@ -23,7 +23,6 @@ export function mapFamilyMemberToDto(member: FamilyMember): any {
     phone: user?.phone ?? null,
     isPremium: user?.isPremium ?? false,
     createdAt: user?.createdAt?.toISOString() ?? null,
-    expoPushToken: user?.expoPushToken ?? null,
     hasNotificationsEnabled: user?.hasNotificationsEnabled ?? false,
     hasLocationEnabled: user?.hasLocationEnabled ?? false,
     role: member.role,

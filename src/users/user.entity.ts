@@ -45,9 +45,6 @@ export class User {
   @Column({ default: false })
   isPremium: boolean;
 
-  @Column({ nullable: true })
-  expoPushToken?: string;
-
   @Column({ default: true })
   hasNotificationsEnabled: boolean;
 

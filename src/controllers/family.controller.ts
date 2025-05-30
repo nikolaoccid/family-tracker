@@ -19,7 +19,6 @@ import {
   ToggleLocationSharingDto,
   UpdateFamilyMemberRoleDto,
 } from '../models/family-member.model';
-import { RequestType } from '../auth/types/request.type';
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
 import { User } from '../users/user.entity';
 

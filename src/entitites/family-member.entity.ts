@@ -63,4 +63,10 @@ export class FamilyMember {
 
   @Column({ type: 'float', nullable: true })
   heading?: number;
+
+  @Column({ type: 'simple-array', nullable: true })
+  pushTokens?: string[] | null;
+
+  @Column({ type: 'simple-array', nullable: true })
+  activeZones?: string[] | null;
 }

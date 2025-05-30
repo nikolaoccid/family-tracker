@@ -7,6 +7,7 @@ import { CreateFamilyDto, UpdateFamilyDto } from '../models/family.model';
 import { mapFamilyMemberToDto } from '../utils/mapFamilyMemberToDto';
 import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
+import { User } from '../users/user.entity';
 
 @Injectable()
 export class FamilyService {
@@ -16,6 +17,8 @@ export class FamilyService {
 
     @InjectRepository(FamilyMember)
     private readonly memberRepo: Repository<FamilyMember>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
     private readonly mailService: MailService,
     private readonly mailJwtService: MailJwtService,
   ) {}
@@ -149,11 +152,16 @@ export class FamilyService {
 
   async acceptToken(inviteToken: string, userId: string) {
     try {
+      const user = await this.userRepo.findOneBy({ email: userId });
       const token = this.mailJwtService.verifyFamilyInvite(inviteToken);
-      const family = await this.familyRepo.findOneBy({ id: token.familyId });
-      const familyMember = await this.memberRepo.findOne({
-        where: { invitedEmail: token.userId },
-      });
+      // const family = await this.familyRepo.findOneBy({ id: token.familyId });
+      const familyMember = await this.memberRepo
+        .createQueryBuilder('member')
+        .where('member.invitedEmail = :invitedEmail', {
+          invitedEmail: token.userId,
+        })
+        .orWhere('member.userId = :userId', { userId: user?.id })
+        .getOne();
 
       if (!familyMember) {
         throw new NotFoundException('Invalid token');
@@ -164,6 +172,39 @@ export class FamilyService {
       });
     } catch (e) {
       throw new NotFoundException('Invalid invite token');
+    }
+  }
+
+  async rejectToken(inviteToken: string, userId: string) {
+    try {
+      const token = this.mailJwtService.verifyFamilyInvite(inviteToken);
+      const familyMember = await this.memberRepo
+        .createQueryBuilder('member')
+        .where('member.invitedEmail = :invitedEmail', {
+          invitedEmail: token.userId,
+        })
+        .getOne();
+
+      if (!familyMember) {
+        throw new NotFoundException('Invalid token');
+      }
+      return await this.memberRepo.delete(familyMember.id);
+    } catch (e) {
+      throw new NotFoundException('Invalid invite token');
+    }
+  }
+
+  async registerPushToken(userId: string, token: string) {
+    const member = await this.memberRepo.findOne({ where: { userId } });
+
+    if (!member) {
+      throw new Error('Family member not found');
+    }
+
+    const pushTokens = member.pushTokens || [];
+    if (!pushTokens.includes(token)) {
+      member.pushTokens = [...pushTokens, token];
+      await this.memberRepo.save(member);
     }
   }
 }

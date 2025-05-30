@@ -6,7 +6,6 @@ export interface User {
   phone?: string;
   isPremium: boolean;
   createdAt: string;
-  expoPushToken?: string;
   hasNotificationsEnabled?: boolean;
   hasLocationEnabled?: boolean;
 }

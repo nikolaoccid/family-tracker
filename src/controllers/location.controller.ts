@@ -5,21 +5,33 @@ import { UpdateBatteryDto } from '../models/battery.model';
 import { RequestType } from '../auth/types/request.type';
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
 import { User } from '../users/user.entity';
+import { NotificationService } from '../services/notification.service';
 
 @Controller()
 export class LocationController {
-  constructor(private readonly locationService: LocationService) {}
+  constructor(
+    private readonly locationService: LocationService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   @Post('/location')
   async reportLocation(
     @AuthenticatedUser() user: User,
-    @Body() dto: LocationDto,
+    @Body() location: LocationDto,
   ) {
-    return await this.locationService.reportLocation(user.id, dto);
+    const locationReportResponse = await this.locationService.reportLocation(
+      user.id,
+      location,
+    );
+    await this.notificationService.generateAlerts(user.id, location);
+    return locationReportResponse;
   }
 
   @Get('/family/:familyId/locations')
-  async getFamilyLocations(@Param('familyId') familyId: string) {
+  async getFamilyLocations(
+    @AuthenticatedUser() user: User,
+    @Param('familyId') familyId: string,
+  ) {
     return await this.locationService.getFamilyLocations(familyId);
   }
 

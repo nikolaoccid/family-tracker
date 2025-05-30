@@ -50,11 +50,11 @@ export class UpdateSafeZoneDto {
 
   @IsOptional()
   @IsLatitude()
-  latitude?: number;
+  centerLatitude?: number;
 
   @IsOptional()
   @IsLongitude()
-  longitude?: number;
+  centerLongitude?: number;
 
   @IsOptional()
   @IsArray()
