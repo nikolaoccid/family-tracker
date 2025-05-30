@@ -11,13 +11,16 @@ export class LocationController {
   constructor(private readonly locationService: LocationService) {}
 
   @Post('/location')
-  reportLocation(@AuthenticatedUser() user: User, @Body() dto: LocationDto) {
-    return this.locationService.reportLocation(user.id, dto);
+  async reportLocation(
+    @AuthenticatedUser() user: User,
+    @Body() dto: LocationDto,
+  ) {
+    return await this.locationService.reportLocation(user.id, dto);
   }
 
   @Get('/family/:familyId/locations')
-  getFamilyLocations(@Param('familyId') familyId: string) {
-    return this.locationService.getFamilyLocations(familyId);
+  async getFamilyLocations(@Param('familyId') familyId: string) {
+    return await this.locationService.getFamilyLocations(familyId);
   }
 
   @Get('/user/:userId/location-history')
