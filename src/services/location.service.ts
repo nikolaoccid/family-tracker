@@ -22,7 +22,7 @@ export class LocationService {
       timestamp: new Date(data.timestamp),
     });
 
-    return await this.memberRepo.update(
+    await this.memberRepo.update(
       { userId },
       {
         latitude: data.latitude,
@@ -34,6 +34,7 @@ export class LocationService {
         lastSeen: new Date(),
       },
     );
+    return { message: 'Location reported successfully' };
   }
 
   async getFamilyLocations(familyId: string) {
