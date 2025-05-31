@@ -29,31 +29,27 @@ export class AlertController {
 
   @Post('/emergency')
   createEmergency(
-    @Req() req: RequestType,
+    @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
-    if (!req.user) {
-      throw new Error('User not authenticated');
-    }
-    return this.alertService.createAlert(req.user.id, {
+    console.log('Creating emergency alert for user:', user.id);
+    console.log('Alert body:', body);
+    return this.alertService.createAlert(user.id, {
       ...body,
       type: 'emergency',
-      message: 'Emergency alert',
+      message: `Emergency alert for ${user.name}`,
     });
   }
 
   @Post('/alert/heading-home')
   createHeadingHome(
-    @Req() req: RequestType,
+    @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
-    if (!req.user) {
-      throw new Error('User not authenticated');
-    }
-    return this.alertService.createAlert(req.user.id, {
+    return this.alertService.createAlert(user.id, {
       ...body,
       type: 'heading_home',
-      message: 'Heading home',
+      message: `${user.name} is heading home`,
     });
   }
 

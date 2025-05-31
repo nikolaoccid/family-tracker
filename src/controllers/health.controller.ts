@@ -4,7 +4,10 @@ import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common';
 export class HealthController {
   @Get()
   checkHealth(): { status: string } {
-    // throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR);
+    // throw new HttpException(
+    //   'Internal Server Error',
+    //   HttpStatus.INTERNAL_SERVER_ERROR,
+    // );
     return { status: 'ok' };
   }
 }

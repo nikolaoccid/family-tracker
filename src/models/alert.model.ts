@@ -26,6 +26,9 @@ export class CreateAlertDto {
   @IsString()
   message: string;
 
+  @IsString()
+  familyId: string;
+
   @IsOptional()
   @IsLatitude()
   latitude?: number;
