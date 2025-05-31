@@ -7,6 +7,8 @@ import { LocationDto } from '../models/location.model';
 import { Family } from '../entitites/family.entity';
 import { SafeZone } from '../entitites/safe-zone.entity';
 import { calculateDistance } from '../utils/calculateDistance';
+import { Alert, AlertType } from '../entitites/alert.entity';
+import { User } from '../users/user.entity';
 
 @Injectable()
 export class NotificationService {
@@ -19,11 +21,16 @@ export class NotificationService {
 
     @InjectRepository(Family)
     private readonly familyRepo: Repository<Family>,
+
+    @InjectRepository(Alert)
+    private readonly alertRepo: Repository<Alert>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
   ) {}
 
-  async generateAlerts(userId: string, location: LocationDto) {
+  async generateChangedZones(userId: string, location: LocationDto) {
     const familyMember = await this.memberRepo.findOne({
-      where: { userId: userId },
+      where: { userId },
     });
 
     if (!familyMember) {
@@ -38,20 +45,107 @@ export class NotificationService {
       (zone) => zone.isActive && zone.membersToTrack.includes(userId),
     );
 
-    const activeZones = eligibleSafeZones.filter((zone) => {
+    const activeZonesForLocation = eligibleSafeZones.filter((zone) => {
       const distance = calculateDistance(
         location.latitude,
         location.longitude,
         zone.centerLatitude,
         zone.centerLongitude,
       );
-      console.log(
-        `Checking zone ${zone.id}: distance = ${distance} km, radius = ${zone.radius / 1000} km`,
-      );
-      return distance <= zone.radius / 1000; // Convert radius to kilometers
+      return distance <= zone.radius / 1000;
     });
-    // console.log('eligibleSafeZones', eligibleSafeZones);
-    // console.log('activeZones', activeZones);
-    return activeZones; // Return or handle active zones as needed
+    console.log(
+      'activeZonesForLocation:',
+      activeZonesForLocation.map((z) => z.name),
+    );
+
+    // FETCH previous active zones by IDs
+    const prevActiveZones: SafeZone[] = await this.safeZoneRepo.findByIds(
+      familyMember.activeZones || [],
+    );
+
+    const zonesLeft = prevActiveZones.filter(
+      (prev) => !activeZonesForLocation.find((curr) => curr.id === prev.id),
+    );
+
+    const zonesEntered = activeZonesForLocation.filter(
+      (curr) => !prevActiveZones.find((prev) => prev.id === curr.id),
+    );
+
+    console.log(
+      'prevActiveZones:',
+      prevActiveZones.map((z) => z.name),
+    );
+    console.log(
+      'Zones left:',
+      zonesLeft.map((z) => z.name),
+    );
+    console.log(
+      'Zones entered:',
+      zonesEntered.map((z) => z.name),
+    );
+
+    // Update member's active zone ID array
+    familyMember.activeZones = activeZonesForLocation.map((z) => z.id);
+    await this.memberRepo.save(familyMember);
+
+    return {
+      entered: zonesEntered,
+      left: zonesLeft,
+      current: activeZonesForLocation,
+    };
+  }
+
+  async generateNotifications(userId: string, location: LocationDto) {
+    const { entered, left } = await this.generateChangedZones(userId, location);
+
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) throw new Error('User not found');
+
+    const familyMember = await this.memberRepo.findOne({
+      where: { userId },
+      relations: ['family'],
+    });
+    if (!familyMember) throw new Error('Family member not found');
+
+    const alerts: Alert[] = [];
+
+    for (const zone of entered) {
+      const alert: Alert = this.alertRepo.create({
+        type: 'zone_entry',
+        userId,
+        familyId: familyMember.familyId,
+        message: `User ${user.name} entered zone: ${zone.name}`,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        accuracy: location.accuracy,
+        speed: location.speed,
+        heading: location.heading,
+        locationTimestamp: new Date(location.timestamp),
+      });
+      alerts.push(alert);
+    }
+
+    for (const zone of left) {
+      const alert: Alert = this.alertRepo.create({
+        type: 'zone_exit',
+        userId,
+        familyId: familyMember.familyId,
+        message: `User ${user.name} left zone: ${zone.name}`,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        accuracy: location.accuracy,
+        speed: location.speed,
+        heading: location.heading,
+        locationTimestamp: new Date(location.timestamp),
+      });
+      alerts.push(alert);
+    }
+
+    if (alerts.length > 0) {
+      await this.alertRepo.save(alerts);
+    }
+
+    return alerts;
   }
 }

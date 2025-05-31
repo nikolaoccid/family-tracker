@@ -12,14 +12,19 @@ import {
 import { RequestType } from '../auth/types/request.type';
 import { AlertService } from '../services/alert.services';
 import { CreateAlertDto } from '../models/alert.model';
+import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller()
 export class AlertController {
   constructor(private readonly alertService: AlertService) {}
 
   @Get('/family/:familyId/alerts')
-  getFamilyAlerts(@Param('familyId') familyId: string) {
-    return this.alertService.getAlertsByFamily(familyId);
+  async getFamilyAlerts(
+    @AuthenticatedUser() user: User,
+    @Param('familyId') familyId: string,
+  ) {
+    return await this.alertService.getAlertsByFamilyForUser(familyId, user.id);
   }
 
   @Post('/emergency')
@@ -50,11 +55,6 @@ export class AlertController {
       type: 'heading_home',
       message: 'Heading home',
     });
-  }
-
-  @Put('/alert/:alertId/read')
-  markAsRead(@Param('alertId') alertId: string) {
-    return this.alertService.markAsRead(alertId);
   }
 
   @Delete('/alert/:alertId')

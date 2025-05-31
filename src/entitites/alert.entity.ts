@@ -7,6 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from '../users/user.entity';
+import { Family } from './family.entity';
 
 export type AlertType =
   | 'emergency'
@@ -39,6 +40,13 @@ export class Alert {
   @Column()
   userId: string;
 
+  @ManyToOne(() => Family, (family) => family.alerts, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'familyId' })
+  family: Family;
+
+  @Column()
+  familyId: string;
+
   @Column()
   message: string;
 
@@ -62,7 +70,4 @@ export class Alert {
 
   @CreateDateColumn({ name: 'timestamp' })
   timestamp: Date;
-
-  @Column({ default: false })
-  read: boolean;
 }

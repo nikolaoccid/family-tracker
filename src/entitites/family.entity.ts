@@ -10,6 +10,7 @@ import {
 import { User } from '../users/user.entity';
 import { FamilyMember } from './family-member.entity';
 import { SafeZone } from './safe-zone.entity';
+import { Alert } from './alert.entity';
 
 @Entity('families')
 export class Family {
@@ -34,4 +35,7 @@ export class Family {
 
   @OneToMany(() => SafeZone, (safeZone) => safeZone.family)
   safeZones: SafeZone[];
+
+  @OneToMany(() => Alert, (alert) => alert.family)
+  alerts: Alert[];
 }

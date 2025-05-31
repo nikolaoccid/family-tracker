@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Alert } from '../entitites/alert.entity';
 import { CreateAlertDto } from '../models/alert.model';
+import { Not } from 'typeorm';
+import { MoreThan } from 'typeorm';
 
 @Injectable()
 export class AlertService {
@@ -11,17 +13,31 @@ export class AlertService {
     private readonly alertRepo: Repository<Alert>,
   ) {}
 
-  async getAlertsByFamily(familyId: string): Promise<Alert[]> {
-    return this.alertRepo
+  async getAlertsByFamilyForUser(
+    familyId: string,
+    userId: string,
+  ): Promise<Alert[]> {
+    // return await this.alertRepo.find({
+    //   where: { familyId, userId: Not(userId) },
+    //   order: { locationTimestamp: 'DESC' },
+    // });
+
+    const res = await this.alertRepo
       .createQueryBuilder('alert')
-      .innerJoinAndSelect('alert.user', 'user')
-      .innerJoin(
-        'family_members',
-        'fm',
-        'fm.userId = user.id AND fm.familyId = :familyId',
-        { familyId },
+      .where('alert.familyId = :familyId', { familyId })
+      .andWhere('alert.userId != :userId', { userId })
+      .addSelect(
+        `CASE 
+      WHEN alert.locationTimestamp IS NOT NULL 
+      AND alert.locationTimestamp < NOW() - INTERVAL '24 HOURS' 
+      THEN true 
+      ELSE false 
+    END`,
+        'read',
       )
-      .getMany();
+      .orderBy('alert.locationTimestamp', 'DESC')
+      .getRawAndEntities();
+    return res.entities;
   }
 
   async createAlert(userId: string, dto: CreateAlertDto) {
@@ -31,10 +47,6 @@ export class AlertService {
       timestamp: new Date(),
     });
     return this.alertRepo.save(alert);
-  }
-
-  async markAsRead(alertId: string) {
-    return this.alertRepo.update(alertId, { read: true });
   }
 
   async deleteAlert(alertId: string) {
