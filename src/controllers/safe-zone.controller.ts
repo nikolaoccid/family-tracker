@@ -35,7 +35,6 @@ export class SafeZoneController {
 
   @Put('/safe-zone/:id')
   async updateZone(@Param('id') id: string, @Body() dto: UpdateSafeZoneDto) {
-    console.log('update zone dto', dto);
     return await this.safeZoneService.update(id, dto);
   }
 

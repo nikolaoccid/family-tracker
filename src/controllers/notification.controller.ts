@@ -20,20 +20,6 @@ export class NotificationController {
     await this.familyService.registerPushToken(user.id, token);
     console.log('Push token registered:', token);
 
-    // await fetch('https://exp.host/--/api/v2/push/send', {
-    //   method: 'POST',
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //   },
-    //   body: JSON.stringify({
-    //     to: token,
-    //     sound: 'default',
-    //     title: 'New Alert',
-    //     body: 'Your family member just left the safe zone!',
-    //     data: { someData: 'value' },
-    //   }),
-    // });
-
     return { message: 'Push token registered successfully' };
   }
 }

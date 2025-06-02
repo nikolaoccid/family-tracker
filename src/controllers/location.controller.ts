@@ -23,7 +23,10 @@ export class LocationController {
       user.id,
       location,
     );
-    await this.notificationService.generateNotifications(user.id, location);
+    await this.notificationService.generateInAppNotifications(
+      user.id,
+      location,
+    );
     return locationReportResponse;
   }
 

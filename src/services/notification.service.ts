@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { LocationHistory } from '../entitites/location-history.entity';
+import { Not, Repository } from 'typeorm';
 import { FamilyMember } from '../entitites/family-member.entity';
 import { LocationDto } from '../models/location.model';
 import { Family } from '../entitites/family.entity';
 import { SafeZone } from '../entitites/safe-zone.entity';
 import { calculateDistance } from '../utils/calculateDistance';
-import { Alert, AlertType } from '../entitites/alert.entity';
+import { Alert } from '../entitites/alert.entity';
 import { User } from '../users/user.entity';
 
 @Injectable()
@@ -15,13 +14,10 @@ export class NotificationService {
   constructor(
     @InjectRepository(SafeZone)
     private readonly safeZoneRepo: Repository<SafeZone>,
-
     @InjectRepository(FamilyMember)
     private readonly memberRepo: Repository<FamilyMember>,
-
     @InjectRepository(Family)
     private readonly familyRepo: Repository<Family>,
-
     @InjectRepository(Alert)
     private readonly alertRepo: Repository<Alert>,
     @InjectRepository(User)
@@ -54,10 +50,10 @@ export class NotificationService {
       );
       return distance <= zone.radius / 1000;
     });
-    console.log(
-      'activeZonesForLocation:',
-      activeZonesForLocation.map((z) => z.name),
-    );
+    // console.log(
+    //   'activeZonesForLocation:',
+    //   activeZonesForLocation.map((z) => z.name),
+    // );
 
     // FETCH previous active zones by IDs
     const prevActiveZones: SafeZone[] = await this.safeZoneRepo.findByIds(
@@ -72,18 +68,18 @@ export class NotificationService {
       (curr) => !prevActiveZones.find((prev) => prev.id === curr.id),
     );
 
-    console.log(
-      'prevActiveZones:',
-      prevActiveZones.map((z) => z.name),
-    );
-    console.log(
-      'Zones left:',
-      zonesLeft.map((z) => z.name),
-    );
-    console.log(
-      'Zones entered:',
-      zonesEntered.map((z) => z.name),
-    );
+    // console.log(
+    //   'prevActiveZones:',
+    //   prevActiveZones.map((z) => z.name),
+    // );
+    // console.log(
+    //   'Zones left:',
+    //   zonesLeft.map((z) => z.name),
+    // );
+    // console.log(
+    //   'Zones entered:',
+    //   zonesEntered.map((z) => z.name),
+    // );
 
     // Update member's active zone ID array
     familyMember.activeZones = activeZonesForLocation.map((z) => z.id);
@@ -96,7 +92,7 @@ export class NotificationService {
     };
   }
 
-  async generateNotifications(userId: string, location: LocationDto) {
+  async generateInAppNotifications(userId: string, location: LocationDto) {
     const { entered, left } = await this.generateChangedZones(userId, location);
 
     const user = await this.userRepo.findOneBy({ id: userId });
@@ -145,7 +141,41 @@ export class NotificationService {
     if (alerts.length > 0) {
       await this.alertRepo.save(alerts);
     }
+    this.sendExpoNotifications(familyMember.id, familyMember.familyId, alerts);
 
     return alerts;
+  }
+
+  async sendExpoNotifications(
+    sendingUserId: string,
+    familyId: string,
+    alerts: Alert[],
+  ) {
+    const familyMembers = await this.memberRepo.find({
+      where: { familyId, user: Not(sendingUserId) },
+    });
+    alerts.map((alert) => {
+      this.sendNotification(familyMembers, 'New alert', alert.message);
+    });
+  }
+
+  sendNotification(familyMembers: FamilyMember[], title: string, body: string) {
+    const familyMemberExpoTokens = familyMembers
+      .map((member) => member.pushTokens)
+      .filter((token) => token);
+    console.log('familyMemberExpoTokens:', familyMemberExpoTokens);
+    //   await fetch('https://exp.host/--/api/v2/push/send', {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify({
+    //       to: familyMemberExpoTokens,
+    //       sound: 'default',
+    //       title,
+    //       body,
+    //     }),
+    //   });
+    // }
   }
 }

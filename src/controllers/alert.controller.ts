@@ -32,8 +32,6 @@ export class AlertController {
     @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
-    console.log('Creating emergency alert for user:', user.id);
-    console.log('Alert body:', body);
     return this.alertService.createAlert(user.id, {
       ...body,
       type: 'emergency',
@@ -42,11 +40,11 @@ export class AlertController {
   }
 
   @Post('/alert/heading-home')
-  createHeadingHome(
+  async createHeadingHome(
     @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
-    return this.alertService.createAlert(user.id, {
+    return await this.alertService.createAlert(user.id, {
       ...body,
       type: 'heading_home',
       message: `${user.name} is heading home`,

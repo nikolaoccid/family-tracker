@@ -41,8 +41,6 @@ export class AlertService {
   }
 
   async createAlert(userId: string, dto: CreateAlertDto) {
-    console.log('Creating alert for user:', userId);
-    console.log('Alert body:', dto);
     const alert = this.alertRepo.create({
       ...dto,
       userId,
