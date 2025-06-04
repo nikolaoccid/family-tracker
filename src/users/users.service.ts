@@ -75,4 +75,15 @@ export class UsersService {
 
     return { success: true };
   }
+
+  async updateUser(id: string, userData: Partial<User>) {
+    const user = await this.getById(id);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    Object.assign(user, userData);
+    await this.userRepository.save(user);
+    return user;
+  }
 }

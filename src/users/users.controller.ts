@@ -14,7 +14,6 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
-import { MailService } from '../mailer/mail.service';
 import { JwtService } from '../auth/jwt.service';
 import { HashService } from './hash.service';
 import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
@@ -94,5 +93,14 @@ export class UsersController {
   @Put('/user/stripe-subscription')
   setStripeSubscription(@Req() req, @Body() dto: SetStripeSubscriptionDto) {
     return this.usersService.setStripeSubscription(req.user.id, dto);
+  }
+
+  @Put('/profile')
+  async updateProfile(
+    @AuthenticatedUser() user: User,
+    @Body() userData: Partial<User>,
+  ) {
+    const updatedUser = await this.usersService.updateUser(user.id, userData);
+    return updatedUser;
   }
 }

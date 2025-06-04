@@ -1,6 +1,8 @@
-import { Controller, Get, Post, Delete, Body, Req } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body } from '@nestjs/common';
 import { SubscriptionService } from '../services/subscription.service';
 import { SubscribeDto } from '../models/subscription.model';
+import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller('subscription')
 export class SubscriptionController {
@@ -12,17 +14,17 @@ export class SubscriptionController {
   }
 
   @Get()
-  getCurrent(@Req() req) {
-    return this.subscriptionService.getCurrentSubscription(req.user.id);
+  async getCurrent(@AuthenticatedUser() user: User) {
+    return await this.subscriptionService.getCurrentSubscription(user.id);
   }
 
   @Post()
-  subscribe(@Req() req, @Body() body: SubscribeDto) {
-    return this.subscriptionService.subscribe(req.user.id, body.planId);
+  async subscribe(@AuthenticatedUser() user: User, @Body() body: SubscribeDto) {
+    return await this.subscriptionService.subscribe(user.id, body.planId);
   }
 
   @Delete()
-  cancel(@Req() req) {
-    return this.subscriptionService.cancelSubscription(req.user.id);
+  async cancel(@AuthenticatedUser() user: User) {
+    return await this.subscriptionService.cancelSubscription(user.id);
   }
 }

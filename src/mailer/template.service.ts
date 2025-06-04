@@ -32,6 +32,8 @@ export class MailTemplateService {
   buildFamilyInviteTemplate(invitedEmail: string, token: string) {
     const deepLink = `${this.baseAppScheme}family-invite?invitedEmail=${invitedEmail}&token=${token}`;
 
+    console.log('deepLink', invitedEmail, deepLink);
+
     return {
       subject: 'You have been invited to join a Family Tracker family',
       template: 'join-family',

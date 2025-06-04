@@ -7,6 +7,7 @@ import {
   Param,
   Body,
   Req,
+  NotFoundException,
 } from '@nestjs/common';
 import { FamilyService } from '../services/family.service';
 import {
@@ -27,8 +28,16 @@ export class FamilyController {
   constructor(private readonly familyService: FamilyService) {}
 
   @Get(':familyId')
-  getFamily(@AuthenticatedUser() user: User, @Param('familyId') id: string) {
-    return this.familyService.getFamily(id, user.id);
+  async getFamily(
+    @AuthenticatedUser() user: User,
+    @Param('familyId') id: string,
+  ) {
+    const family = await this.familyService.getFamily(id, user.id);
+
+    if (!family) {
+      throw new NotFoundException('Family not found');
+    }
+    return family;
   }
 
   @Post()

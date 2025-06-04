@@ -68,6 +68,6 @@ export class Alert {
   @Column({ type: 'timestamp', nullable: true })
   locationTimestamp?: Date;
 
-  @CreateDateColumn({ name: 'timestamp' })
+  @CreateDateColumn({ name: 'timestamp', type: 'timestamptz' })
   timestamp: Date;
 }

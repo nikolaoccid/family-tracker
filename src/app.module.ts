@@ -27,6 +27,10 @@ import { SafeZoneService } from './services/safe-zone.service';
 import { SafeZoneController } from './controllers/safe-zone.controller';
 import { NotificationController } from './controllers/notification.controller';
 import { NotificationService } from './services/notification.service';
+import { SubscriptionController } from './controllers/subscription.controller';
+import { SubscriptionService } from './services/subscription.service';
+import { PaymentController } from './controllers/payment.controller';
+import { PaymentService } from './services/payment.service';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -86,6 +90,8 @@ export const dbModule = TypeOrmModule.forRootAsync({
     AlertController,
     SafeZoneController,
     NotificationController,
+    SubscriptionController,
+    PaymentController,
   ],
   providers: [
     classSerializerInterceptorModule,
@@ -96,6 +102,8 @@ export const dbModule = TypeOrmModule.forRootAsync({
     LocationService,
     SafeZoneService,
     NotificationService,
+    SubscriptionService,
+    PaymentService,
   ],
 })
 export class AppModule {}

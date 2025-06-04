@@ -70,5 +70,5 @@ export class User {
   stripeSubscriptionId?: string;
 
   @Column({ nullable: true, type: 'timestamp' })
-  subscriptionValidUntil?: Date;
+  subscriptionValidUntil?: Date | null;
 }

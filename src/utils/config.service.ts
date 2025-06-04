@@ -53,4 +53,7 @@ export class Config {
 
   mailFrom = () =>
     process.env.MAIL_FROM ?? this.config.get<string>('MAIL_FROM');
+  stripeSecretKey = () =>
+    process.env.STRIPE_SECRET_KEY ??
+    this.config.get<string>('STRIPE_SECRET_KEY');
 }

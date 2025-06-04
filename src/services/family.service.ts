@@ -67,7 +67,7 @@ export class FamilyService {
 
   async updateFamily(familyId: string, dto: UpdateFamilyDto) {
     await this.familyRepo.update(familyId, dto);
-    return this.getFamily(familyId);
+    return await this.getFamily(familyId);
   }
 
   async deleteFamily(familyId: string) {
@@ -119,7 +119,7 @@ export class FamilyService {
 
   async updateRole(familyId: string, userId: string, role: 'admin' | 'member') {
     await this.memberRepo.update({ familyId, userId }, { role: role });
-    return this.getFamily(familyId);
+    return await this.getFamily(familyId);
   }
 
   async toggleLocationSharing(

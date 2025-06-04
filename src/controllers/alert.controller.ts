@@ -1,15 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Param,
-  Body,
-  Delete,
-  Put,
-  Req,
-  UseGuards,
-} from '@nestjs/common';
-import { RequestType } from '../auth/types/request.type';
+import { Controller, Get, Post, Param, Body, Delete } from '@nestjs/common';
 import { AlertService } from '../services/alert.services';
 import { CreateAlertDto } from '../models/alert.model';
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
@@ -32,6 +21,7 @@ export class AlertController {
     @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
+    console.log('body', body);
     return this.alertService.createAlert(user.id, {
       ...body,
       type: 'emergency',

@@ -28,14 +28,14 @@ export class AlertService {
       .andWhere('alert.userId != :userId', { userId })
       .addSelect(
         `CASE 
-      WHEN alert.locationTimestamp IS NOT NULL 
-      AND alert.locationTimestamp < NOW() - INTERVAL '24 HOURS' 
+      WHEN alert.timestamp IS NOT NULL 
+      AND alert.timestamp < NOW() - INTERVAL '24 HOURS' 
       THEN true 
       ELSE false 
     END`,
         'read',
       )
-      .orderBy('alert.locationTimestamp', 'DESC')
+      .orderBy('alert.timestamp', 'DESC')
       .getRawAndEntities();
     return res.entities;
   }
@@ -44,7 +44,7 @@ export class AlertService {
     const alert = this.alertRepo.create({
       ...dto,
       userId,
-      timestamp: new Date(),
+      timestamp: new Date().toISOString(),
     });
     return this.alertRepo.save(alert);
   }

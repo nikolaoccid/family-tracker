@@ -92,6 +92,21 @@ export class NotificationService {
     };
   }
 
+  async shouldGenerateNotifications(
+    userId: string,
+    location: LocationDto,
+  ): Promise<boolean> {
+    const familyMember = await this.memberRepo.findOne({
+      where: { userId },
+    });
+
+    const shouldGenerate =
+      familyMember?.longitude !== location.longitude ||
+      familyMember?.latitude !== location.latitude;
+
+    console.log('shouldGenerateNotifications:', shouldGenerate);
+    return shouldGenerate;
+  }
   async generateInAppNotifications(userId: string, location: LocationDto) {
     const { entered, left } = await this.generateChangedZones(userId, location);
 
@@ -141,8 +156,14 @@ export class NotificationService {
     if (alerts.length > 0) {
       await this.alertRepo.save(alerts);
     }
-    this.sendExpoNotifications(familyMember.id, familyMember.familyId, alerts);
-
+    console.log('about to send expo notifications for alerts:', alerts);
+    if (await this.shouldGenerateNotifications(userId, location)) {
+      await this.sendExpoNotifications(
+        familyMember.id,
+        familyMember.familyId,
+        alerts,
+      );
+    }
     return alerts;
   }
 
@@ -154,28 +175,37 @@ export class NotificationService {
     const familyMembers = await this.memberRepo.find({
       where: { familyId, user: Not(sendingUserId) },
     });
-    alerts.map((alert) => {
-      this.sendNotification(familyMembers, 'New alert', alert.message);
-    });
+    await Promise.all(
+      alerts.map((alert) =>
+        this.sendNotification(familyMembers, 'New alert', alert.message),
+      ),
+    );
   }
 
-  sendNotification(familyMembers: FamilyMember[], title: string, body: string) {
+  async sendNotification(
+    familyMembers: FamilyMember[],
+    title: string,
+    body: string,
+  ) {
     const familyMemberExpoTokens = familyMembers
-      .map((member) => member.pushTokens)
-      .filter((token) => token);
+      .flatMap((member) => member.pushTokens || [])
+      .filter(
+        (token) =>
+          typeof token === 'string' && token.startsWith('ExponentPushToken'),
+      );
     console.log('familyMemberExpoTokens:', familyMemberExpoTokens);
-    //   await fetch('https://exp.host/--/api/v2/push/send', {
-    //     method: 'POST',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({
-    //       to: familyMemberExpoTokens,
-    //       sound: 'default',
-    //       title,
-    //       body,
-    //     }),
-    //   });
-    // }
+    const res = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        to: familyMemberExpoTokens,
+        sound: 'default',
+        title,
+        body,
+      }),
+    });
+    console.log('expo notification send res', res);
   }
 }
