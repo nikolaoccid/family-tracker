@@ -157,13 +157,12 @@ export class NotificationService {
       await this.alertRepo.save(alerts);
     }
     console.log('about to send expo notifications for alerts:', alerts);
-    if (await this.shouldGenerateNotifications(userId, location)) {
-      await this.sendExpoNotifications(
-        familyMember.id,
-        familyMember.familyId,
-        alerts,
-      );
-    }
+    await this.sendExpoNotifications(
+      familyMember.id,
+      familyMember.familyId,
+      alerts,
+    );
+
     return alerts;
   }
 

@@ -19,7 +19,12 @@ export class LocationController {
     @AuthenticatedUser() user: User,
     @Body() location: LocationDto,
   ) {
-    console.log('about to report location for user:', user.name, location);
+    console.log(
+      'about to report location for user:',
+      user.name,
+      location.latitude,
+      location.longitude,
+    );
     const locationReportResponse = await this.locationService.reportLocation(
       user.id,
       location,
