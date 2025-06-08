@@ -130,21 +130,35 @@ export class NotificationService {
     }
 
     if (alerts.length) await this.alertRepo.save(alerts);
-    await this.sendExpoNotifications(member.id, member.familyId, alerts);
+    await this.sendExpoNotifications(
+      member.id,
+      member.familyId,
+      alerts.map((a) => a.message),
+    );
     return alerts;
+  }
+
+  async sendNotificationForFamily(userId: string, body: string) {
+    const member = await this.memberRepo.findOne({
+      where: { userId },
+      relations: ['family'],
+    });
+    if (!member) return;
+
+    await this.sendExpoNotifications(userId, member.familyId, [body]);
   }
 
   async sendExpoNotifications(
     senderId: string,
     familyId: string,
-    alerts: Alert[],
+    messages: string[],
   ) {
     const members = await this.memberRepo.find({
       where: { familyId, user: Not(senderId) },
     });
     await Promise.all(
-      alerts.map((alert) =>
-        this.sendNotification(members, 'New alert', alert.message),
+      messages.map((message) =>
+        this.sendNotification(members, 'New alert', message),
       ),
     );
   }

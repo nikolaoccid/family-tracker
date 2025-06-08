@@ -3,10 +3,14 @@ import { AlertService } from '../services/alert.services';
 import { CreateAlertDto } from '../models/alert.model';
 import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
 import { User } from '../users/user.entity';
+import { NotificationService } from '../services/notification.service';
 
 @Controller()
 export class AlertController {
-  constructor(private readonly alertService: AlertService) {}
+  constructor(
+    private readonly alertService: AlertService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   @Get('/family/:familyId/alerts')
   async getFamilyAlerts(
@@ -16,17 +20,20 @@ export class AlertController {
     return await this.alertService.getAlertsByFamilyForUser(familyId, user.id);
   }
 
-  @Post('/emergency')
-  createEmergency(
+  @Post('alert/emergency')
+  async createEmergency(
     @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
     console.log('body', body);
-    return this.alertService.createAlert(user.id, {
+    const message = `Emergency alert for ${user.name}`;
+    const alert = this.alertService.createAlert(user.id, {
       ...body,
       type: 'emergency',
-      message: `Emergency alert for ${user.name}`,
+      message,
     });
+    await this.notificationService.sendNotificationForFamily(user.id, message);
+    return alert;
   }
 
   @Post('/alert/heading-home')
@@ -34,11 +41,14 @@ export class AlertController {
     @AuthenticatedUser() user: User,
     @Body() body: Omit<CreateAlertDto, 'type' | 'message'>,
   ) {
-    return await this.alertService.createAlert(user.id, {
+    const message = `Heading home alert for ${user.name}`;
+    const res = await this.alertService.createAlert(user.id, {
       ...body,
       type: 'heading_home',
-      message: `${user.name} is heading home`,
+      message,
     });
+    await this.notificationService.sendNotificationForFamily(user.id, message);
+    return res;
   }
 
   @Delete('/alert/:alertId')
