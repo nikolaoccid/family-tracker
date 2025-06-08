@@ -4,6 +4,8 @@ import {
   IsNumber,
   IsOptional,
   IsDateString,
+  IsArray,
+  IsString,
 } from 'class-validator';
 
 export class LocationDto {
@@ -27,6 +29,11 @@ export class LocationDto {
   @IsOptional()
   @IsNumber()
   heading?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  whoCanSeeLocation?: string[]; // array of user IDs
 }
 
 export class GetLocationHistoryDto {

@@ -31,6 +31,13 @@ import { SubscriptionController } from './controllers/subscription.controller';
 import { SubscriptionService } from './services/subscription.service';
 import { PaymentController } from './controllers/payment.controller';
 import { PaymentService } from './services/payment.service';
+import { SharingSchedule } from './entitites/sharing-schedule.entity';
+import { SharingScheduleController } from './controllers/sharing-schedule.controller';
+import { SharingScheduleService } from './services/sharing-schedule.service';
+import { ZoneVisit } from './entitites/zone-visit.entity';
+import { ZoneAnalytics } from './entitites/zone-analytics.entity';
+import { ZoneAnalyticsController } from './controllers/zone-analytics.controller';
+import { ZoneAnalyticsService } from './services/zone-analytics.service';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -55,7 +62,18 @@ const classSerializerInterceptorModule = {
   provide: APP_INTERCEPTOR,
   useClass: ClassSerializerInterceptor,
 };
-const entities = [User, Family, FamilyMember, LocationHistory, SafeZone, Alert];
+
+const entities = [
+  User,
+  Family,
+  FamilyMember,
+  LocationHistory,
+  SafeZone,
+  Alert,
+  SharingSchedule,
+  ZoneAnalytics,
+  ZoneVisit,
+];
 export const dbModule = TypeOrmModule.forRootAsync({
   useFactory: (config: Config) => ({
     type: 'postgres',
@@ -92,6 +110,8 @@ export const dbModule = TypeOrmModule.forRootAsync({
     NotificationController,
     SubscriptionController,
     PaymentController,
+    SharingScheduleController,
+    ZoneAnalyticsController,
   ],
   providers: [
     classSerializerInterceptorModule,
@@ -104,6 +124,8 @@ export const dbModule = TypeOrmModule.forRootAsync({
     NotificationService,
     SubscriptionService,
     PaymentService,
+    SharingScheduleService,
+    ZoneAnalyticsService,
   ],
 })
 export class AppModule {}

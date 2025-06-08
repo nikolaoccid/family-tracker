@@ -8,6 +8,9 @@ import { SafeZone } from '../entitites/safe-zone.entity';
 import { calculateDistance } from '../utils/calculateDistance';
 import { Alert } from '../entitites/alert.entity';
 import { User } from '../users/user.entity';
+import { ZoneVisit } from '../entitites/zone-visit.entity';
+import { ZoneAnalytics } from '../entitites/zone-analytics.entity';
+import { IsNull } from 'typeorm';
 
 @Injectable()
 export class NotificationService {
@@ -22,26 +25,24 @@ export class NotificationService {
     private readonly alertRepo: Repository<Alert>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    @InjectRepository(ZoneVisit)
+    private readonly zoneVisitRepo: Repository<ZoneVisit>,
+    @InjectRepository(ZoneAnalytics)
+    private readonly zoneAnalyticsRepo: Repository<ZoneAnalytics>,
   ) {}
 
   async generateChangedZones(userId: string, location: LocationDto) {
-    const familyMember = await this.memberRepo.findOne({
-      where: { userId },
-    });
+    const familyMember = await this.memberRepo.findOne({ where: { userId } });
+    if (!familyMember) throw new Error('Family member not found');
 
-    if (!familyMember) {
-      throw new Error('Family member not found');
-    }
-
-    const familySafeZones = await this.safeZoneRepo.find({
+    const zones = await this.safeZoneRepo.find({
       where: { familyId: familyMember.familyId },
     });
-
-    const eligibleSafeZones = familySafeZones.filter(
+    const eligibleZones = zones.filter(
       (zone) => zone.isActive && zone.membersToTrack.includes(userId),
     );
 
-    const activeZonesForLocation = eligibleSafeZones.filter((zone) => {
+    const currentZones = eligibleZones.filter((zone) => {
       const distance = calculateDistance(
         location.latitude,
         location.longitude,
@@ -50,161 +51,164 @@ export class NotificationService {
       );
       return distance <= zone.radius / 1000;
     });
-    // console.log(
-    //   'activeZonesForLocation:',
-    //   activeZonesForLocation.map((z) => z.name),
-    // );
 
-    // FETCH previous active zones by IDs
-    const prevActiveZones: SafeZone[] = await this.safeZoneRepo.findByIds(
+    const prevZones = await this.safeZoneRepo.findByIds(
       familyMember.activeZones || [],
     );
 
-    const zonesLeft = prevActiveZones.filter(
-      (prev) => !activeZonesForLocation.find((curr) => curr.id === prev.id),
+    const entered = currentZones.filter(
+      (z) => !prevZones.find((p) => p.id === z.id),
+    );
+    const left = prevZones.filter(
+      (p) => !currentZones.find((z) => z.id === p.id),
     );
 
-    const zonesEntered = activeZonesForLocation.filter(
-      (curr) => !prevActiveZones.find((prev) => prev.id === curr.id),
-    );
-
-    // console.log(
-    //   'prevActiveZones:',
-    //   prevActiveZones.map((z) => z.name),
-    // );
-    // console.log(
-    //   'Zones left:',
-    //   zonesLeft.map((z) => z.name),
-    // );
-    // console.log(
-    //   'Zones entered:',
-    //   zonesEntered.map((z) => z.name),
-    // );
-
-    // Update member's active zone ID array
-    familyMember.activeZones = activeZonesForLocation.map((z) => z.id);
+    familyMember.activeZones = currentZones.map((z) => z.id);
     await this.memberRepo.save(familyMember);
 
-    return {
-      entered: zonesEntered,
-      left: zonesLeft,
-      current: activeZonesForLocation,
-    };
+    return { entered, left, current: currentZones };
   }
 
   async shouldGenerateNotifications(
     userId: string,
     location: LocationDto,
   ): Promise<boolean> {
-    const familyMember = await this.memberRepo.findOne({
-      where: { userId },
-    });
-
-    const shouldGenerate =
-      familyMember?.longitude !== location.longitude ||
-      familyMember?.latitude !== location.latitude;
-
-    console.log('shouldGenerateNotifications:', shouldGenerate);
-    return shouldGenerate;
+    const member = await this.memberRepo.findOne({ where: { userId } });
+    return (
+      member?.longitude !== location.longitude ||
+      member?.latitude !== location.latitude
+    );
   }
+
   async generateInAppNotifications(userId: string, location: LocationDto) {
     const { entered, left } = await this.generateChangedZones(userId, location);
-
     const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) throw new Error('User not found');
 
-    const familyMember = await this.memberRepo.findOne({
+    const member = await this.memberRepo.findOne({
       where: { userId },
       relations: ['family'],
     });
-    if (!familyMember) throw new Error('Family member not found');
+    if (!member) throw new Error('Family member not found');
 
     const alerts: Alert[] = [];
 
     for (const zone of entered) {
-      const alert: Alert = this.alertRepo.create({
-        type: 'zone_entry',
-        userId,
-        familyId: familyMember.familyId,
-        message: `User ${user.name} entered zone: ${zone.name}`,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        accuracy: location.accuracy,
-        speed: location.speed,
-        heading: location.heading,
-        locationTimestamp: new Date(location.timestamp),
-      });
-      alerts.push(alert);
+      await this.recordZoneEntry(user, zone, location.timestamp);
+      alerts.push(
+        this.alertRepo.create({
+          type: 'zone_entry',
+          userId,
+          familyId: member.familyId,
+          message: `User ${user.name} entered zone: ${zone.name}`,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy,
+          speed: location.speed,
+          heading: location.heading,
+          locationTimestamp: new Date(location.timestamp),
+        }),
+      );
     }
 
     for (const zone of left) {
-      const alert: Alert = this.alertRepo.create({
-        type: 'zone_exit',
-        userId,
-        familyId: familyMember.familyId,
-        message: `User ${user.name} left zone: ${zone.name}`,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        accuracy: location.accuracy,
-        speed: location.speed,
-        heading: location.heading,
-        locationTimestamp: new Date(location.timestamp),
-      });
-      alerts.push(alert);
+      await this.recordZoneExit(user, zone, location.timestamp);
+      alerts.push(
+        this.alertRepo.create({
+          type: 'zone_exit',
+          userId,
+          familyId: member.familyId,
+          message: `User ${user.name} left zone: ${zone.name}`,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy,
+          speed: location.speed,
+          heading: location.heading,
+          locationTimestamp: new Date(location.timestamp),
+        }),
+      );
     }
 
-    if (alerts.length > 0) {
-      await this.alertRepo.save(alerts);
-    }
-    console.log('about to send expo notifications for alerts:', alerts);
-    await this.sendExpoNotifications(
-      familyMember.id,
-      familyMember.familyId,
-      alerts,
-    );
-
+    if (alerts.length) await this.alertRepo.save(alerts);
+    await this.sendExpoNotifications(member.id, member.familyId, alerts);
     return alerts;
   }
 
   async sendExpoNotifications(
-    sendingUserId: string,
+    senderId: string,
     familyId: string,
     alerts: Alert[],
   ) {
-    const familyMembers = await this.memberRepo.find({
-      where: { familyId, user: Not(sendingUserId) },
+    const members = await this.memberRepo.find({
+      where: { familyId, user: Not(senderId) },
     });
     await Promise.all(
       alerts.map((alert) =>
-        this.sendNotification(familyMembers, 'New alert', alert.message),
+        this.sendNotification(members, 'New alert', alert.message),
       ),
     );
   }
 
-  async sendNotification(
-    familyMembers: FamilyMember[],
-    title: string,
-    body: string,
-  ) {
-    const familyMemberExpoTokens = familyMembers
-      .flatMap((member) => member.pushTokens || [])
+  async sendNotification(members: FamilyMember[], title: string, body: string) {
+    const tokens = members
+      .flatMap((m) => m.pushTokens || [])
       .filter(
-        (token) =>
-          typeof token === 'string' && token.startsWith('ExponentPushToken'),
+        (t) => typeof t === 'string' && t.startsWith('ExponentPushToken'),
       );
-    console.log('familyMemberExpoTokens:', familyMemberExpoTokens);
-    const res = await fetch('https://exp.host/--/api/v2/push/send', {
+
+    await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        to: familyMemberExpoTokens,
-        sound: 'default',
-        title,
-        body,
-      }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: tokens, sound: 'default', title, body }),
     });
-    console.log('expo notification send res', res);
+  }
+
+  async recordZoneEntry(user: User, zone: SafeZone, timestamp: string) {
+    let analytics = await this.zoneAnalyticsRepo.findOne({
+      where: { userId: user.id, zoneId: zone.id },
+    });
+    if (!analytics) {
+      analytics = this.zoneAnalyticsRepo.create({
+        userId: user.id,
+        userName: user.name,
+        zoneId: zone.id,
+        zoneName: zone.name,
+        totalTimeSpent: 0,
+        timeByDay: [],
+        visits: [],
+      });
+      analytics = await this.zoneAnalyticsRepo.save(analytics);
+    }
+    const visit = this.zoneVisitRepo.create({
+      entryTime: new Date(timestamp).toISOString(),
+      analytics,
+    });
+    await this.zoneVisitRepo.save(visit);
+  }
+
+  async recordZoneExit(user: User, zone: SafeZone, timestamp: string) {
+    const analytics = await this.zoneAnalyticsRepo.findOne({
+      where: { userId: user.id, zoneId: zone.id },
+    });
+
+    if (!analytics) return;
+
+    const visit = await this.zoneVisitRepo.findOne({
+      where: {
+        analytics: { id: analytics.id },
+        exitTime: IsNull(),
+      },
+      relations: ['analytics'],
+      order: { entryTime: 'DESC' },
+    });
+
+    if (!visit) return;
+
+    const exit = new Date(timestamp);
+    const entry = new Date(visit.entryTime);
+    visit.exitTime = exit.toISOString();
+    visit.duration = Math.floor((exit.getTime() - entry.getTime()) / 60000);
+
+    await this.zoneVisitRepo.save(visit);
   }
 }

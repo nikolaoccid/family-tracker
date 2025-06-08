@@ -13,6 +13,8 @@ import {
   ToggleSafeZoneStatusDto,
   UpdateSafeZoneDto,
 } from '../models/safe-zone.model';
+import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller()
 export class SafeZoneController {
