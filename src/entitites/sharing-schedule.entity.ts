@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from '../users/user.entity';
+import { PrivacySettings } from './privacy-settings.entity';
 
 export type DayOfWeek =
   | 'monday'
@@ -45,4 +46,9 @@ export class SharingSchedule {
 
   @UpdateDateColumn({ default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
+
+  @ManyToOne(() => PrivacySettings, (ps) => ps.schedules, {
+    onDelete: 'CASCADE',
+  })
+  privacySettings: PrivacySettings;
 }

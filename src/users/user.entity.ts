@@ -4,11 +4,13 @@ import {
   CreateDateColumn,
   Entity,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { FamilyMember } from '../entitites/family-member.entity';
 import { Alert } from '../entitites/alert.entity';
+import { PrivacySettings } from '../entitites/privacy-settings.entity';
 
 export enum UserRole {
   Admin = 'admin',
@@ -71,4 +73,7 @@ export class User {
 
   @Column({ nullable: true, type: 'timestamp' })
   subscriptionValidUntil?: Date | null;
+
+  @OneToOne(() => PrivacySettings, (ps) => ps.user, { cascade: true })
+  privacySettings: PrivacySettings;
 }

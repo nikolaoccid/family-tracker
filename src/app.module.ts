@@ -38,6 +38,9 @@ import { ZoneVisit } from './entitites/zone-visit.entity';
 import { ZoneAnalytics } from './entitites/zone-analytics.entity';
 import { ZoneAnalyticsController } from './controllers/zone-analytics.controller';
 import { ZoneAnalyticsService } from './services/zone-analytics.service';
+import { PrivacySettingsService } from './services/privacy-settings.service';
+import { PrivacySettingsController } from './controllers/privacy-settings.controller';
+import { PrivacySettings } from './entitites/privacy-settings.entity';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -73,6 +76,7 @@ const entities = [
   SharingSchedule,
   ZoneAnalytics,
   ZoneVisit,
+  PrivacySettings,
 ];
 export const dbModule = TypeOrmModule.forRootAsync({
   useFactory: (config: Config) => ({
@@ -112,6 +116,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     PaymentController,
     SharingScheduleController,
     ZoneAnalyticsController,
+    PrivacySettingsController,
   ],
   providers: [
     classSerializerInterceptorModule,
@@ -126,6 +131,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     PaymentService,
     SharingScheduleService,
     ZoneAnalyticsService,
+    PrivacySettingsService,
   ],
 })
 export class AppModule {}
