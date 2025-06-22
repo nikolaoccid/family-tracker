@@ -41,6 +41,8 @@ import { ZoneAnalyticsService } from './services/zone-analytics.service';
 import { PrivacySettingsService } from './services/privacy-settings.service';
 import { PrivacySettingsController } from './controllers/privacy-settings.controller';
 import { PrivacySettings } from './entitites/privacy-settings.entity';
+import { ChatController } from './controllers/chat.controller';
+import { ChatService } from './services/chat.service';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -117,6 +119,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     SharingScheduleController,
     ZoneAnalyticsController,
     PrivacySettingsController,
+    ChatController,
   ],
   providers: [
     classSerializerInterceptorModule,
@@ -132,6 +135,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     SharingScheduleService,
     ZoneAnalyticsService,
     PrivacySettingsService,
+    ChatService,
   ],
 })
 export class AppModule {}

@@ -56,4 +56,9 @@ export class Config {
   stripeSecretKey = () =>
     process.env.STRIPE_SECRET_KEY ??
     this.config.get<string>('STRIPE_SECRET_KEY');
+  streamApiKey = () =>
+    process.env.STREAM_API_KEY ?? this.config.get<string>('STREAM_API_KEY');
+  streamApiSecret = () =>
+    process.env.STREAM_API_SECRET ??
+    this.config.get<string>('STREAM_API_SECRET');
 }
