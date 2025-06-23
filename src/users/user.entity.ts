@@ -11,6 +11,7 @@ import {
 import { FamilyMember } from '../entitites/family-member.entity';
 import { Alert } from '../entitites/alert.entity';
 import { PrivacySettings } from '../entitites/privacy-settings.entity';
+import { Family } from '../entitites/family.entity';
 
 export enum UserRole {
   Admin = 'admin',
@@ -76,4 +77,7 @@ export class User {
 
   @OneToOne(() => PrivacySettings, (ps) => ps.user, { cascade: true })
   privacySettings: PrivacySettings;
+
+  @OneToMany(() => Family, (family) => family.owner)
+  ownedFamilies: Family[];
 }

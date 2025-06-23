@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { Family } from './family.entity';
 import { User } from '../users/user.entity';
+import { LocationHistory } from './location-history.entity';
 
 export type MemberRole = 'admin' | 'member';
 @Entity('family_members')
@@ -69,4 +70,15 @@ export class FamilyMember {
 
   @Column({ type: 'simple-array', nullable: true })
   activeZones?: string[] | null;
+
+  @ManyToOne(() => LocationHistory, {
+    nullable: true,
+    onDelete: 'SET NULL',
+    eager: true,
+  })
+  @JoinColumn({ name: 'latest_location_id' })
+  latestLocation?: LocationHistory;
+
+  @Column({ name: 'latest_location_id', type: 'uuid', nullable: true })
+  latestLocationId?: string;
 }

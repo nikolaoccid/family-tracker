@@ -38,6 +38,6 @@ export class LocationHistory {
   @Column({ type: 'timestamp' })
   timestamp: Date;
 
-  @Column('text', { array: true, nullable: true })
+  @Column('simple-array', { nullable: true })
   whoCanSeeLocation?: string[];
 }

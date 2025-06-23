@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { LocationHistory } from '../entitites/location-history.entity';
 import { FamilyMember } from '../entitites/family-member.entity';
 import { LocationDto } from '../models/location.model';
+import { LocationVisibilityService } from './location-visibility.service';
 
 @Injectable()
 export class LocationService {
@@ -13,13 +14,21 @@ export class LocationService {
 
     @InjectRepository(FamilyMember)
     private readonly memberRepo: Repository<FamilyMember>,
+
+    private readonly visibilityService: LocationVisibilityService,
   ) {}
 
   async reportLocation(userId: string, data: LocationDto) {
-    await this.historyRepo.save({
+    const whoCanSeeLocation =
+      await this.visibilityService.getVisibleToUserIds(userId);
+
+    console.log('whoCanSeeLocation:', whoCanSeeLocation);
+
+    const location = await this.historyRepo.save({
       ...data,
       userId,
       timestamp: new Date(data.timestamp),
+      whoCanSeeLocation,
     });
 
     await this.memberRepo.update(
@@ -32,15 +41,17 @@ export class LocationService {
         speed: data.speed,
         heading: data.heading,
         lastSeen: new Date(),
+        latestLocationId: location.id,
       },
     );
+
     return { message: 'Location reported successfully' };
   }
 
   async getFamilyLocations(familyId: string) {
-    return await this.memberRepo.find({
+    return this.memberRepo.find({
       where: { familyId },
-      relations: ['user'],
+      relations: ['user', 'latestLocation'],
     });
   }
 
@@ -56,16 +67,23 @@ export class LocationService {
       .createQueryBuilder('loc')
       .where('loc.userId = :userId', { userId });
 
-    if (params.startDate)
+    if (params.startDate) {
       qb.andWhere('loc.timestamp >= :startDate', {
         startDate: params.startDate,
       });
-    if (params.endDate)
-      qb.andWhere('loc.timestamp <= :endDate', { endDate: params.endDate });
+    }
+
+    if (params.endDate) {
+      qb.andWhere('loc.timestamp <= :endDate', {
+        endDate: params.endDate,
+      });
+    }
 
     qb.orderBy('loc.timestamp', 'DESC');
 
-    if (params.limit) qb.limit(params.limit);
+    if (params.limit) {
+      qb.limit(params.limit);
+    }
 
     return qb.getMany();
   }

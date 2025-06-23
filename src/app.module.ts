@@ -43,6 +43,7 @@ import { PrivacySettingsController } from './controllers/privacy-settings.contro
 import { PrivacySettings } from './entitites/privacy-settings.entity';
 import { ChatController } from './controllers/chat.controller';
 import { ChatService } from './services/chat.service';
+import { LocationVisibilityService } from './services/location-visibility.service';
 
 const cookieSessionModule = CookieSessionModule.forRootAsync({
   inject: [Config],
@@ -136,6 +137,7 @@ export const dbModule = TypeOrmModule.forRootAsync({
     ZoneAnalyticsService,
     PrivacySettingsService,
     ChatService,
+    LocationVisibilityService,
   ],
 })
 export class AppModule {}
