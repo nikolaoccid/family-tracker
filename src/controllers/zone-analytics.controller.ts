@@ -12,6 +12,16 @@ export class ZoneAnalyticsController {
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ) {
+    console.log(
+      'zone analytics called for zoneId:',
+      zoneId,
+      'userId:',
+      userId,
+      'startDate:',
+      startDate,
+      'endDate:',
+      endDate,
+    );
     return this.zoneAnalyticsService.getZoneAnalytics(
       zoneId,
       userId,

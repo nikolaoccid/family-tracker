@@ -53,19 +53,30 @@ export class LocationVisibilityService {
         ?.filter((member) => member.userId !== null && member.userId !== userId)
         .map((member) => member.userId as string) ?? [];
 
+    let visibleIds: string[];
+
     if (isScheduleActive) {
-      return familyMemberIds;
+      visibleIds = familyMemberIds;
+    } else {
+      switch (privacy.visibleTo) {
+        case 'none':
+          visibleIds = [];
+          break;
+        case 'selected':
+          visibleIds = privacy.selectedMembers;
+          break;
+        case 'all':
+          visibleIds = familyMemberIds;
+          break;
+        default:
+          visibleIds = [];
+      }
     }
 
-    switch (privacy.visibleTo) {
-      case 'none':
-        return [];
-      case 'selected':
-        return privacy.selectedMembers;
-      case 'all':
-        return familyMemberIds;
-      default:
-        return [];
+    if (!visibleIds.includes(userId)) {
+      visibleIds.push(userId);
     }
+
+    return visibleIds;
   }
 }

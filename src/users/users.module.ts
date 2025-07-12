@@ -12,6 +12,7 @@ import { FamilyMember } from '../entitites/family-member.entity';
 import { SafeZone } from '../entitites/safe-zone.entity';
 import { Alert } from '../entitites/alert.entity';
 import { LocationHistory } from '../entitites/location-history.entity';
+import { PrivacySettings } from '../entitites/privacy-settings.entity';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { LocationHistory } from '../entitites/location-history.entity';
       SafeZone,
       Alert,
       LocationHistory,
+      PrivacySettings,
     ]),
     forwardRef(() => MailModule),
     forwardRef(() => AuthModule),

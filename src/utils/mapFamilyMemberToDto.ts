@@ -1,15 +1,19 @@
 import type { FamilyMember } from '../entitites/family-member.entity';
+import type { LocationHistory } from '../entitites/location-history.entity';
 
-export function mapFamilyMemberToDto(member: FamilyMember): any {
+export function mapFamilyMemberToDto(
+  member: FamilyMember,
+  latestLocation: LocationHistory | null,
+): any {
   const location =
-    member.latitude != null && member.longitude != null
+    latestLocation?.latitude != null && latestLocation?.longitude != null
       ? {
-          latitude: member.latitude,
-          longitude: member.longitude,
-          accuracy: member.accuracy,
-          speed: member.speed,
-          heading: member.heading,
-          timestamp: member.locationTimestamp?.toISOString(),
+          latitude: latestLocation.latitude,
+          longitude: latestLocation.longitude,
+          accuracy: latestLocation.accuracy,
+          speed: latestLocation.speed,
+          heading: latestLocation.heading,
+          timestamp: latestLocation.timestamp?.toISOString(),
         }
       : undefined;
 

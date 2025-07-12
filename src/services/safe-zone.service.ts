@@ -44,35 +44,35 @@ export class SafeZoneService {
     return this.safeZoneRepo.update(id, { isActive });
   }
 
-  async computeZoneAnalytics(zoneId: string, userId: string) {
-    const analytics = await this.zoneAnalyticsRepo.findOne({
-      where: { zoneId, userId },
-      relations: ['visits'],
-    });
-
-    if (!analytics) return { message: 'No analytics found for this zone/user' };
-
-    const totalTimeSpent = analytics.visits.reduce(
-      (acc, v) => acc + (v.duration ?? 0),
-      0,
-    );
-
-    const timeByDay = analytics.visits.reduce((acc: TimeByDay[], v) => {
-      const date = v.entryTime.split('T')[0];
-      const minutes = v.duration ?? 0;
-      const existing = acc.find((t) => t.date === date);
-      if (existing) existing.minutes += minutes;
-      else acc.push({ date, minutes });
-      return acc;
-    }, []);
-
-    return {
-      zoneId,
-      userId,
-      zoneName: analytics.zoneName,
-      totalTimeSpent,
-      visits: analytics.visits,
-      timeByDay,
-    };
-  }
+  // async computeZoneAnalytics(zoneId: string, userId: string) {
+  //   const analytics = await this.zoneAnalyticsRepo.findOne({
+  //     where: { zoneId, userId },
+  //     relations: ['visits'],
+  //   });
+  //
+  //   if (!analytics) return { message: 'No analytics found for this zone/user' };
+  //
+  //   const totalTimeSpent = analytics.visits.reduce(
+  //     (acc, v) => acc + (v.duration ?? 0),
+  //     0,
+  //   );
+  //
+  //   const timeByDay = analytics.visits.reduce((acc: TimeByDay[], v) => {
+  //     const date = v.entryTime.split('T')[0];
+  //     const minutes = v.duration ?? 0;
+  //     const existing = acc.find((t) => t.date === date);
+  //     if (existing) existing.minutes += minutes;
+  //     else acc.push({ date, minutes });
+  //     return acc;
+  //   }, []);
+  //
+  //   return {
+  //     zoneId,
+  //     userId,
+  //     zoneName: analytics.zoneName,
+  //     totalTimeSpent,
+  //     visits: analytics.visits,
+  //     timeByDay,
+  //   };
+  // }
 }

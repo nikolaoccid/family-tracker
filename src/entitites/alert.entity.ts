@@ -68,6 +68,9 @@ export class Alert {
   @Column({ type: 'timestamp', nullable: true })
   locationTimestamp?: Date;
 
+  @Column({ type: 'float', nullable: true })
+  batteryLevel?: number;
+
   @CreateDateColumn({ name: 'timestamp', type: 'timestamptz' })
   timestamp: Date;
 }

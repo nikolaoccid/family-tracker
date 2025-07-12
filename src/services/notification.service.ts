@@ -90,43 +90,55 @@ export class NotificationService {
       relations: ['family'],
     });
     if (!member) throw new Error('Family member not found');
-
     const alerts: Alert[] = [];
 
     for (const zone of entered) {
       await this.recordZoneEntry(user, zone, location.timestamp);
-      alerts.push(
-        this.alertRepo.create({
-          type: 'zone_entry',
-          userId,
-          familyId: member.familyId,
-          message: `User ${user.name} entered zone: ${zone.name}`,
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          speed: location.speed,
-          heading: location.heading,
-          locationTimestamp: new Date(location.timestamp),
-        }),
-      );
+
+      if (
+        !user.privacySettings ||
+        (user.privacySettings.notificationsEnabled &&
+          user.privacySettings.notifyZoneEntry)
+      ) {
+        alerts.push(
+          this.alertRepo.create({
+            type: 'zone_entry',
+            userId,
+            familyId: member.familyId,
+            message: `User ${user.name} entered zone: ${zone.name}`,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            accuracy: location.accuracy,
+            speed: location.speed,
+            heading: location.heading,
+            locationTimestamp: new Date(location.timestamp),
+          }),
+        );
+      }
     }
 
     for (const zone of left) {
       await this.recordZoneExit(user, zone, location.timestamp);
-      alerts.push(
-        this.alertRepo.create({
-          type: 'zone_exit',
-          userId,
-          familyId: member.familyId,
-          message: `User ${user.name} left zone: ${zone.name}`,
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          speed: location.speed,
-          heading: location.heading,
-          locationTimestamp: new Date(location.timestamp),
-        }),
-      );
+      if (
+        !user.privacySettings ||
+        (user.privacySettings.notificationsEnabled &&
+          user.privacySettings.notifyZoneExit)
+      ) {
+        alerts.push(
+          this.alertRepo.create({
+            type: 'zone_exit',
+            userId,
+            familyId: member.familyId,
+            message: `User ${user.name} left zone: ${zone.name}`,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            accuracy: location.accuracy,
+            speed: location.speed,
+            heading: location.heading,
+            locationTimestamp: new Date(location.timestamp),
+          }),
+        );
+      }
     }
 
     if (alerts.length) await this.alertRepo.save(alerts);

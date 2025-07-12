@@ -55,7 +55,7 @@ export class LocationController {
     @AuthenticatedUser() user: User,
     @Param('familyId') familyId: string,
   ) {
-    return await this.locationService.getFamilyLocations(familyId);
+    return await this.locationService.getFamilyLocations(familyId, user);
   }
 
   @Get('/user/:userId/location-history')
@@ -71,6 +71,6 @@ export class LocationController {
     @AuthenticatedUser() user: User,
     @Body() body: UpdateBatteryDto,
   ) {
-    return this.locationService.updateBatteryLevel(user.id, body.level);
+    return this.locationService.updateBatteryLevel(user, body.level);
   }
 }

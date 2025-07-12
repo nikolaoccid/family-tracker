@@ -42,7 +42,7 @@ export class FamilyMember {
   isSharing: boolean;
 
   @Column({ type: 'float', nullable: true })
-  batteryLevel?: number;
+  batteryLevel?: number | null;
 
   @Column({ nullable: true })
   lastSeen?: Date;

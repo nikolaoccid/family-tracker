@@ -4,6 +4,33 @@ import { Repository } from 'typeorm';
 import { ZoneAnalytics } from '../entitites/zone-analytics.entity';
 import { ZoneVisit } from '../entitites/zone-visit.entity';
 import { TimeByDay } from './safe-zone.service';
+import {
+  addDays,
+  startOfDay,
+  endOfDay,
+  isBefore,
+  min,
+  max,
+  differenceInMinutes,
+} from 'date-fns';
+
+function splitDurationByDay(
+  entry: Date,
+  exit: Date,
+): { date: string; minutes: number }[] {
+  const results: { date: string; minutes: number }[] = [];
+  let current = startOfDay(entry);
+
+  while (isBefore(current, exit)) {
+    const dayStart = max([entry, current]);
+    const dayEnd = min([exit, endOfDay(current)]);
+    const minutes = differenceInMinutes(dayEnd, dayStart);
+    results.push({ date: current.toISOString().split('T')[0], minutes });
+    current = addDays(current, 1);
+  }
+
+  return results;
+}
 
 @Injectable()
 export class ZoneAnalyticsService {
@@ -20,9 +47,6 @@ export class ZoneAnalyticsService {
     startDate?: string,
     endDate?: string,
   ) {
-    console.log(`Fetching analytics for zone: ${zoneId} user: ${userId}`);
-    console.log(`Start date: ${startDate} End date: ${endDate}`);
-
     const analytics = await this.zoneAnalyticsRepo.findOne({
       where: { zoneId, userId },
       relations: ['visits'],
@@ -34,18 +58,6 @@ export class ZoneAnalyticsService {
       );
     }
 
-    console.log('Found analytics:', {
-      zoneName: analytics.zoneName,
-      userName: analytics.userName,
-      totalVisits: analytics.visits.length,
-      visits: analytics.visits.map((v) => ({
-        id: v.id,
-        entryTime: v.entryTime,
-        exitTime: v.exitTime,
-        duration: v.duration,
-      })),
-    });
-
     const start = startDate
       ? new Date(startDate + 'T00:00:00.000Z').getTime()
       : undefined;
@@ -55,9 +67,7 @@ export class ZoneAnalyticsService {
 
     const filteredVisits = analytics.visits.filter((v) => {
       const time = new Date(v.entryTime).getTime();
-      const afterStart = start ? time >= start : true;
-      const beforeEnd = end ? time <= end : true;
-      return afterStart && beforeEnd;
+      return (start ? time >= start : true) && (end ? time <= end : true);
     });
 
     const totalTimeSpent = filteredVisits.reduce(
@@ -65,21 +75,38 @@ export class ZoneAnalyticsService {
       0,
     );
 
-    const timeByDay: TimeByDay[] = filteredVisits.reduce(
-      (acc, v) => {
-        const date = v.entryTime.split('T')[0];
-        const existing = acc.find((t) => t.date === date);
-        if (existing) existing.minutes += v.duration ?? 0;
-        else acc.push({ date, minutes: v.duration ?? 0 });
-        return acc;
-      },
-      [] as { date: string; minutes: number }[],
+    const timeByDayMap = new Map<string, number>();
+
+    for (const v of filteredVisits) {
+      const entry = new Date(v.entryTime);
+      const exit = v.exitTime ? new Date(v.exitTime) : new Date();
+      const chunks = splitDurationByDay(entry, exit);
+      for (const { date, minutes } of chunks) {
+        timeByDayMap.set(date, (timeByDayMap.get(date) ?? 0) + minutes);
+      }
+    }
+
+    const timeByDay: TimeByDay[] = Array.from(timeByDayMap.entries()).map(
+      ([date, minutes]) => ({ date, minutes }),
     );
 
-    console.log('Filtered visits:', filteredVisits);
-    console.log('Total time spent (min):', totalTimeSpent);
-    console.log('Time by day:', timeByDay);
-
+    console.log(
+      'Analytics for zone:',
+      'zoneId:',
+      zoneId,
+      'userId:',
+      userId,
+      'zoneName:',
+      analytics.zoneName,
+      'userName:',
+      analytics.userName,
+      'totalTimeSpent:',
+      totalTimeSpent,
+      'filteredVisits:',
+      filteredVisits,
+      'timeByDay:',
+      timeByDay,
+    );
     return {
       zoneId,
       userId,
@@ -96,9 +123,6 @@ export class ZoneAnalyticsService {
     startDate?: string,
     endDate?: string,
   ) {
-    console.log(`Fetching analytics summary for user: ${userId}`);
-    console.log(`Start date: ${startDate} End date: ${endDate}`);
-
     const start = startDate
       ? new Date(startDate + 'T00:00:00.000Z').getTime()
       : undefined;
@@ -111,13 +135,11 @@ export class ZoneAnalyticsService {
       relations: ['visits'],
     });
 
-    const result = analyticsList
+    return analyticsList
       .map((analytics) => {
         const filteredVisits = analytics.visits.filter((v) => {
           const time = new Date(v.entryTime).getTime();
-          const afterStart = start !== undefined ? time >= start : true;
-          const beforeEnd = end !== undefined ? time <= end : true;
-          return afterStart && beforeEnd;
+          return (start ? time >= start : true) && (end ? time <= end : true);
         });
 
         if (filteredVisits.length === 0) return null;
@@ -127,18 +149,20 @@ export class ZoneAnalyticsService {
           0,
         );
 
-        const timeByDay: TimeByDay[] = filteredVisits.reduce((acc, v) => {
-          const date = v.entryTime.split('T')[0];
-          const existing = acc.find((t) => t.date === date);
-          if (existing) existing.minutes += v.duration ?? 0;
-          else acc.push({ date, minutes: v.duration ?? 0 });
-          return acc;
-        }, [] as TimeByDay[]);
+        const timeByDayMap = new Map<string, number>();
 
-        console.log(`Zone ${analytics.zoneName} (${analytics.zoneId})`);
-        console.log(`Filtered visits:`, filteredVisits);
-        console.log(`Total time spent: ${totalTimeSpent}`);
-        console.log(`Time by day:`, timeByDay);
+        for (const v of filteredVisits) {
+          const entry = new Date(v.entryTime);
+          const exit = v.exitTime ? new Date(v.exitTime) : new Date();
+          const chunks = splitDurationByDay(entry, exit);
+          for (const { date, minutes } of chunks) {
+            timeByDayMap.set(date, (timeByDayMap.get(date) ?? 0) + minutes);
+          }
+        }
+
+        const timeByDay: TimeByDay[] = Array.from(timeByDayMap.entries()).map(
+          ([date, minutes]) => ({ date, minutes }),
+        );
 
         return {
           zoneId: analytics.zoneId,
@@ -150,9 +174,7 @@ export class ZoneAnalyticsService {
           timeByDay,
         };
       })
-      .filter((entry) => entry !== null); // remove empty zones
-
-    return result;
+      .filter((entry) => entry !== null);
   }
 
   async getUserZoneVisits(userId: string) {

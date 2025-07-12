@@ -8,13 +8,15 @@ import { mapFamilyMemberToDto } from '../utils/mapFamilyMemberToDto';
 import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
 import { User } from '../users/user.entity';
+import { LocationHistory } from '../entitites/location-history.entity';
 
 @Injectable()
 export class FamilyService {
   constructor(
     @InjectRepository(Family)
     private readonly familyRepo: Repository<Family>,
-
+    @InjectRepository(LocationHistory)
+    private locationRepo: Repository<LocationHistory>,
     @InjectRepository(FamilyMember)
     private readonly memberRepo: Repository<FamilyMember>,
     @InjectRepository(User)
@@ -34,15 +36,29 @@ export class FamilyService {
       where: { id: userFamilyMember ? userFamilyMember.familyId : familyId },
     });
 
+    if (!family) return null;
+
     const familyMembers = await this.memberRepo.find({
-      where: { familyId: family ? family.id : familyId },
+      where: { familyId: family.id },
       relations: ['user'],
     });
 
-    if (family && familyMembers) {
-      family.members = familyMembers.map(mapFamilyMemberToDto);
-    }
+    const memberDTOs = await Promise.all(
+      familyMembers.map(async (member) => {
+        const latestLocation = await this.locationRepo
+          .createQueryBuilder('location')
+          .where('location.userId = :userId', { userId: member?.user?.id })
+          .orderBy('location.timestamp', 'DESC')
+          .getOne();
 
+        const canSee =
+          latestLocation?.whoCanSeeLocation?.includes(userId || '') ?? false;
+
+        return mapFamilyMemberToDto(member, canSee ? latestLocation : null);
+      }),
+    );
+
+    family.members = memberDTOs;
     return family;
   }
 

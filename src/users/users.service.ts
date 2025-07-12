@@ -7,11 +7,14 @@ import { User } from './user.entity';
 import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
 import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
+import { PrivacySettings } from '../entitites/privacy-settings.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private userRepository: Repository<User>,
+    @InjectRepository(PrivacySettings)
+    private privacySettingsRepository: Repository<PrivacySettings>,
     private hashService: HashService,
     private mailService: MailService,
     private mailJwtService: MailJwtService,
@@ -24,7 +27,13 @@ export class UsersService {
     user.passwordHash = await this.hashService.hashPassword(
       createUserDto.password,
     );
-    return this.userRepository.save(user);
+    const savedUser = await this.userRepository.save(user);
+
+    const privacySettings = new PrivacySettings();
+    privacySettings.user = savedUser;
+    privacySettings.selectedMembers = [];
+    await this.privacySettingsRepository.save(privacySettings);
+    return savedUser;
   }
 
   async findAll() {
@@ -36,7 +45,10 @@ export class UsersService {
   }
 
   async getById(id: string) {
-    return await this.userRepository.findOneBy({ id });
+    return await this.userRepository.findOne({
+      where: { id },
+      relations: ['privacySettings'],
+    });
   }
 
   async resetPassword(email: string) {

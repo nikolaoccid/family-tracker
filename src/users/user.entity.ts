@@ -75,7 +75,10 @@ export class User {
   @Column({ nullable: true, type: 'timestamp' })
   subscriptionValidUntil?: Date | null;
 
-  @OneToOne(() => PrivacySettings, (ps) => ps.user, { cascade: true })
+  @OneToOne(() => PrivacySettings, (ps) => ps.user, {
+    cascade: true,
+    eager: true,
+  })
   privacySettings: PrivacySettings;
 
   @OneToMany(() => Family, (family) => family.owner)
