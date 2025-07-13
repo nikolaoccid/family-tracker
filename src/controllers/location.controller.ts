@@ -40,7 +40,7 @@ export class LocationController {
       location.longitude,
     );
     const locationReportResponse = await this.locationService.reportLocation(
-      user.id,
+      user,
       location,
     );
     await this.notificationService.generateInAppNotifications(
@@ -67,10 +67,10 @@ export class LocationController {
   }
 
   @Post('/user/battery')
-  updateBattery(
+  async updateBattery(
     @AuthenticatedUser() user: User,
     @Body() body: UpdateBatteryDto,
   ) {
-    return this.locationService.updateBatteryLevel(user, body.level);
+    return await this.locationService.updateBatteryLevel(user, body.level);
   }
 }

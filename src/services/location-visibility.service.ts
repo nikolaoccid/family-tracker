@@ -16,9 +16,9 @@ export class LocationVisibilityService {
     private readonly userRepo: Repository<User>,
   ) {}
 
-  async getVisibleToUserIds(userId: string): Promise<string[]> {
-    const user = await this.userRepo.findOne({
-      where: { id: userId },
+  async getVisibleToUserIds(user: User): Promise<string[]> {
+    const fullUser = await this.userRepo.findOne({
+      where: { id: user.id },
       relations: [
         'familyMemberships',
         'familyMemberships.family',
@@ -27,14 +27,24 @@ export class LocationVisibilityService {
       ],
     });
 
-    if (!user || !user.familyMemberships.find((fm) => fm.family.id)) return [];
+    if (!fullUser) {
+      // console.warn(`[Privacy] User not found: ${user.id}`);
+      return [];
+    }
+
+    const memberships = fullUser.familyMemberships;
+    if (!memberships.length || !memberships[0].family?.id) {
+      return [];
+    }
 
     const privacy = await this.privacyRepo.findOne({
-      where: { user: { id: userId } },
+      where: { user: { id: user.id } },
       relations: ['schedules'],
     });
 
-    if (!privacy || !privacy.locationSharingEnabled) return [];
+    if (!privacy) {
+      return [];
+    }
 
     const now = moment();
     const today = now.format('dddd').toLowerCase(); // e.g. 'monday'
@@ -48,9 +58,13 @@ export class LocationVisibilityService {
       );
     });
 
+    if (!isScheduleActive && !privacy.locationSharingEnabled) {
+      return [];
+    }
+
     const familyMemberIds =
-      user.familyMemberships?.[0]?.family?.members
-        ?.filter((member) => member.userId !== null && member.userId !== userId)
+      memberships[0].family.members
+        .filter((member) => member.userId && member.userId !== user.id)
         .map((member) => member.userId as string) ?? [];
 
     let visibleIds: string[];
@@ -73,8 +87,8 @@ export class LocationVisibilityService {
       }
     }
 
-    if (!visibleIds.includes(userId)) {
-      visibleIds.push(userId);
+    if (!visibleIds.includes(user.id)) {
+      visibleIds.push(user.id);
     }
 
     return visibleIds;

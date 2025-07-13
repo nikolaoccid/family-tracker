@@ -6,11 +6,11 @@ export class ZoneVisit {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
-  entryTime: string;
+  @Column({ type: 'timestamptz' })
+  entryTime: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
-  exitTime?: string | null;
+  @Column({ type: 'timestamptz', nullable: true })
+  exitTime?: Date;
 
   @Column({ type: 'int', nullable: true })
   duration?: number | null;

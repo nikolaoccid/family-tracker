@@ -193,6 +193,7 @@ export class NotificationService {
     let analytics = await this.zoneAnalyticsRepo.findOne({
       where: { userId: user.id, zoneId: zone.id },
     });
+
     if (!analytics) {
       analytics = this.zoneAnalyticsRepo.create({
         userId: user.id,
@@ -205,10 +206,14 @@ export class NotificationService {
       });
       analytics = await this.zoneAnalyticsRepo.save(analytics);
     }
+
+    const entryTime = this.toValidISODate(timestamp);
+
     const visit = this.zoneVisitRepo.create({
-      entryTime: new Date(timestamp).toISOString(),
+      entryTime,
       analytics,
     });
+
     await this.zoneVisitRepo.save(visit);
   }
 
@@ -232,9 +237,21 @@ export class NotificationService {
 
     const exit = new Date(timestamp);
     const entry = new Date(visit.entryTime);
-    visit.exitTime = exit.toISOString();
+
+    visit.exitTime = this.toValidISODate(timestamp);
     visit.duration = Math.floor((exit.getTime() - entry.getTime()) / 60000);
 
     await this.zoneVisitRepo.save(visit);
+  }
+
+  toValidISODate(input: string): Date {
+    const timestamp = input.endsWith('Z') ? input : input + 'Z';
+    const date = new Date(timestamp);
+
+    if (isNaN(date.getTime())) {
+      throw new RangeError(`Invalid timestamp: ${input}`);
+    }
+
+    return date;
   }
 }

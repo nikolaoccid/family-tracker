@@ -51,12 +51,13 @@ export class MailService {
       token,
     );
 
-    return this.mailerService.sendMail({
+    const res = await this.mailerService.sendMail({
       to: user.email,
       subject: template.subject,
       template: template.template,
       context: template.context,
     });
+    return res;
   }
 
   async sendFamilyInvitationEmail(invitedEmail: string, familyId: string) {
