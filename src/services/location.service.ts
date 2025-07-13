@@ -7,6 +7,7 @@ import { LocationDto } from '../models/location.model';
 import { LocationVisibilityService } from './location-visibility.service';
 import { User } from '../users/user.entity';
 import { Alert } from '../entitites/alert.entity';
+import { NotificationService } from './notification.service';
 
 @Injectable()
 export class LocationService {
@@ -21,6 +22,7 @@ export class LocationService {
     private readonly memberRepo: Repository<FamilyMember>,
 
     private readonly visibilityService: LocationVisibilityService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async reportLocation(user: User, data: LocationDto) {
@@ -78,29 +80,45 @@ export class LocationService {
       limit?: number;
     },
   ) {
-    const qb = this.historyRepo
-      .createQueryBuilder('loc')
-      .where('loc.userId = :userId', { userId });
+    const { startDate, endDate, limit } = params;
+    console.log('[getUserLocationHistory] Params:', {
+      startDate,
+      endDate,
+      limit,
+      userId,
+    });
 
-    if (params.startDate) {
-      qb.andWhere('loc.timestamp >= :startDate', {
-        startDate: params.startDate,
-      });
+    const values: any[] = [userId];
+    let query = `
+    SELECT DISTINCT ON (latitude, longitude) *
+    FROM location_history
+    WHERE "user_id" = $1
+  `;
+
+    if (startDate) {
+      query += ` AND timestamp >= $${values.length + 1}`;
+      values.push(new Date(startDate).toISOString());
     }
 
-    if (params.endDate) {
-      qb.andWhere('loc.timestamp <= :endDate', {
-        endDate: params.endDate,
-      });
+    if (endDate) {
+      const endInclusive = new Date(endDate);
+      endInclusive.setDate(endInclusive.getDate() + 1);
+      query += ` AND timestamp < $${values.length + 1}`;
+      values.push(endInclusive.toISOString());
     }
 
-    qb.orderBy('loc.timestamp', 'DESC');
+    query += `
+    ORDER BY latitude, longitude, timestamp DESC
+  `;
 
-    if (params.limit) {
-      qb.limit(params.limit);
+    if (limit) {
+      query += ` LIMIT $${values.length + 1}`;
+      values.push(limit);
     }
 
-    return qb.getMany();
+    const result = await this.historyRepo.query(query, values);
+    console.log('[getUserLocationHistory] Distinct results:', result.length);
+    return result;
   }
 
   async updateBatteryLevel(user: User, level: number) {
@@ -168,6 +186,11 @@ export class LocationService {
       batteryLevel: level,
     });
 
-    return await this.alertRepo.save(alert);
+    const alertDb = await this.alertRepo.save(alert);
+    await this.notificationService.sendNotificationForFamily(
+      user.id,
+      alert.message,
+    );
+    return alertDb;
   }
 }

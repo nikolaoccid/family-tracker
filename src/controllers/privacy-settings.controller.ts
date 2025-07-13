@@ -20,7 +20,6 @@ export class PrivacySettingsController {
     @AuthenticatedUser() user: User,
     @Body() dto: UpdatePrivacySettingsDto,
   ) {
-    console.log('Updating privacy settings for user:', user.id);
     return this.privacySettingsService.updatePrivacySettings(user.id, dto);
   }
 }

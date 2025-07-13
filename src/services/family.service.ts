@@ -219,7 +219,7 @@ export class FamilyService {
 
     const pushTokens = member.pushTokens || [];
     if (!pushTokens.includes(token)) {
-      member.pushTokens = [...pushTokens, token];
+      member.pushTokens = [token];
       await this.memberRepo.save(member);
     }
   }

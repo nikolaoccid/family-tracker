@@ -96,9 +96,8 @@ export class NotificationService {
       await this.recordZoneEntry(user, zone, location.timestamp);
 
       if (
-        !user.privacySettings ||
-        (user.privacySettings.notificationsEnabled &&
-          user.privacySettings.notifyZoneEntry)
+        user.privacySettings.notificationsEnabled &&
+        user.privacySettings.notifyZoneEntry
       ) {
         alerts.push(
           this.alertRepo.create({
@@ -120,9 +119,8 @@ export class NotificationService {
     for (const zone of left) {
       await this.recordZoneExit(user, zone, location.timestamp);
       if (
-        !user.privacySettings ||
-        (user.privacySettings.notificationsEnabled &&
-          user.privacySettings.notifyZoneExit)
+        user.privacySettings.notificationsEnabled &&
+        user.privacySettings.notifyZoneExit
       ) {
         alerts.push(
           this.alertRepo.create({
@@ -142,11 +140,15 @@ export class NotificationService {
     }
 
     if (alerts.length) await this.alertRepo.save(alerts);
-    await this.sendExpoNotifications(
-      member.id,
-      member.familyId,
-      alerts.map((a) => a.message),
-    );
+    // await this.sendExpoNotifications(
+    //   member.id,
+    //   member.familyId,
+    //   alerts.map((a) => a.message),
+    // );
+    for (const alert of alerts) {
+      await this.sendNotificationForFamily(alert.userId, alert.message);
+    }
+
     return alerts;
   }
 
