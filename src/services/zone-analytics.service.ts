@@ -70,6 +70,12 @@ export class ZoneAnalyticsService {
       return (start ? time >= start : true) && (end ? time <= end : true);
     });
 
+    if (filteredVisits.length === 0) {
+      throw new NotFoundException(
+        `No visits found for zone ${zoneId} and user ${userId} in the selected date range.`,
+      );
+    }
+
     const totalTimeSpent = filteredVisits.reduce(
       (acc, v) => acc + (v.duration ?? 0),
       0,
@@ -90,23 +96,6 @@ export class ZoneAnalyticsService {
       ([date, minutes]) => ({ date, minutes }),
     );
 
-    console.log(
-      'Analytics for zone:',
-      'zoneId:',
-      zoneId,
-      'userId:',
-      userId,
-      'zoneName:',
-      analytics.zoneName,
-      'userName:',
-      analytics.userName,
-      'totalTimeSpent:',
-      totalTimeSpent,
-      'filteredVisits:',
-      filteredVisits,
-      'timeByDay:',
-      timeByDay,
-    );
     return {
       zoneId,
       userId,
