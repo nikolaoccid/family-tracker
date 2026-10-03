@@ -9,6 +9,7 @@ import { MailService } from '../mailer/mail.service';
 import { MailJwtService } from '../mailer/mail-jwt.service';
 import { User } from '../users/user.entity';
 import { LocationHistory } from '../entitites/location-history.entity';
+import { assertCanManageMembers } from '../utils';
 
 @Injectable()
 export class FamilyService {
@@ -109,6 +110,8 @@ export class FamilyService {
     email: string,
     role: 'admin' | 'member' = 'member',
   ) {
+    await assertCanManageMembers(this.memberRepo, email, familyId);
+
     const member = this.memberRepo.create({
       familyId,
       invitedEmail: email,
@@ -125,6 +128,7 @@ export class FamilyService {
   }
 
   async removeMember(familyId: string, userId: string) {
+    await assertCanManageMembers(this.memberRepo, userId, familyId);
     if (userId.includes('@')) {
       await this.memberRepo.delete({ familyId, invitedEmail: userId });
     } else {
@@ -134,6 +138,8 @@ export class FamilyService {
   }
 
   async updateRole(familyId: string, userId: string, role: 'admin' | 'member') {
+    await assertCanManageMembers(this.memberRepo, userId, familyId);
+
     await this.memberRepo.update({ familyId, userId }, { role: role });
     return await this.getFamily(familyId);
   }

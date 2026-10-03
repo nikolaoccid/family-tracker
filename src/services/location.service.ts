@@ -8,6 +8,7 @@ import { LocationVisibilityService } from './location-visibility.service';
 import { User } from '../users/user.entity';
 import { Alert } from '../entitites/alert.entity';
 import { NotificationService } from './notification.service';
+import { isNearAndRecent } from '../utils/calculateDistance';
 
 @Injectable()
 export class LocationService {
@@ -25,8 +26,17 @@ export class LocationService {
     private readonly notificationService: NotificationService,
   ) {}
 
-  async reportLocation(user: User, data: LocationDto) {
+  async createPoint(user: User, data: LocationDto) {
     try {
+      const last = await this.historyRepo.findOne({
+        where: { userId: user.id },
+        order: { timestamp: 'DESC' },
+      });
+
+      // if (last && isNearAndRecent(last, data)) {
+      //   console.log('Deduplicated location point for user', user.id);
+      //   return { ok: true, deduplicated: true };
+      // }
       const whoCanSeeLocation =
         await this.visibilityService.getVisibleToUserIds(user);
 

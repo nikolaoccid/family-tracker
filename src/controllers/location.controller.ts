@@ -39,7 +39,7 @@ export class LocationController {
       location.latitude,
       location.longitude,
     );
-    const locationReportResponse = await this.locationService.reportLocation(
+    const locationReportResponse = await this.locationService.createPoint(
       user,
       location,
     );

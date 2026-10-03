@@ -5,7 +5,7 @@ import { FamilyMember } from '../entitites/family-member.entity';
 import { LocationDto } from '../models/location.model';
 import { Family } from '../entitites/family.entity';
 import { SafeZone } from '../entitites/safe-zone.entity';
-import { calculateDistance } from '../utils/calculateDistance';
+import { haversineMeters } from '../utils/calculateDistance';
 import { Alert } from '../entitites/alert.entity';
 import { User } from '../users/user.entity';
 import { ZoneVisit } from '../entitites/zone-visit.entity';
@@ -43,13 +43,13 @@ export class NotificationService {
     );
 
     const currentZones = eligibleZones.filter((zone) => {
-      const distance = calculateDistance(
+      const distance = haversineMeters(
         location.latitude,
         location.longitude,
         zone.centerLatitude,
         zone.centerLongitude,
       );
-      return distance <= zone.radius / 1000;
+      return distance <= zone.radius;
     });
 
     const prevZones = await this.safeZoneRepo.findByIds(
