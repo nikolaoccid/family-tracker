@@ -71,7 +71,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/common/config/**', 'src/database/data-source.ts', 'scripts/**', 'test/**'],
+    files: ['src/common/config/**', 'src/database/data-source.ts', 'src/database/seed/**', 'scripts/**', 'test/**'],
     rules: { 'no-restricted-properties': 'off' },
   },
 );
