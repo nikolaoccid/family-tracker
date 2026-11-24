@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Page, PageRequest, toPage } from '../common/pagination/pagination';
 import { InvalidError, NotFoundError } from '../common/errors/domain-error';
 import { MailService, MailTokenService } from '../mailer';
+import { PaymentsGateway } from '../payments';
 import { PrivacySettingsService } from '../privacy-settings';
 import { CreateUserDto, SetStripeSubscriptionDto, UpdateUserDto } from './dto/user.dto';
 import { User } from './entities/user.entity';
@@ -18,6 +19,7 @@ export class UsersService {
     private readonly mail: MailService,
     private readonly mailTokens: MailTokenService,
     private readonly privacySettings: PrivacySettingsService,
+    private readonly payments: PaymentsGateway,
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -71,11 +73,24 @@ export class UsersService {
     return { message: 'Password has been reset successfully', userId: user.id };
   }
 
-  async setStripeSubscription(userId: string, dto: SetStripeSubscriptionDto) {
-    await this.users.update(userId, {
-      stripeCustomerId: dto.stripeCustomerId,
+  /**
+   * Premium is granted only for a subscription Stripe confirms is active and belongs to this user's
+   * customer. The period end comes from Stripe; the client's `subscriptionValidUntil` is ignored.
+   */
+  async setStripeSubscription(user: User, dto: SetStripeSubscriptionDto) {
+    const sub = await this.payments.retrieveSubscription(dto.stripeSubscriptionId);
+    const ownedByUser =
+      !!sub && sub.customerId === dto.stripeCustomerId && sub.customerEmail?.toLowerCase() === user.email.toLowerCase();
+    if (!sub || !ownedByUser || !sub.active) {
+      throw new InvalidError(
+        'SUBSCRIPTION_NOT_VERIFIED',
+        'Stripe does not confirm an active subscription for this account',
+      );
+    }
+    await this.users.update(user.id, {
+      stripeCustomerId: sub.customerId,
       stripeSubscriptionId: dto.stripeSubscriptionId,
-      subscriptionValidUntil: new Date(dto.subscriptionValidUntil),
+      subscriptionValidUntil: sub.currentPeriodEnd,
       isPremium: true,
     });
     return { success: true };

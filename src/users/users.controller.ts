@@ -93,7 +93,7 @@ export class UsersController {
 
   @Put('/user/stripe-subscription')
   setStripeSubscription(@AuthenticatedUser() user: User, @Body() dto: SetStripeSubscriptionDto) {
-    return this.users.setStripeSubscription(user.id, dto);
+    return this.users.setStripeSubscription(user, dto);
   }
 
   @Put('/profile')

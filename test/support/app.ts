@@ -31,7 +31,13 @@ export class FakeMail {
   }
 }
 
+export const fakeSubscriptions = new Map<
+  string,
+  { customerId: string; customerEmail: string | null; active: boolean; currentPeriodEnd: Date }
+>();
+
 export const fakePayments = {
+  retrieveSubscription: jest.fn((id: string) => Promise.resolve(fakeSubscriptions.get(id) ?? null)),
   createPaymentIntent: jest.fn(() => Promise.resolve({ clientSecret: 'secret_test', customerId: 'cus_test' })),
 };
 

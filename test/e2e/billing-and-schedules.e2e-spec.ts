@@ -1,4 +1,4 @@
-import { createTestApp, fakePayments, register, TestApp } from '../support/app';
+import { createTestApp, fakePayments, fakeSubscriptions, register, TestApp } from '../support/app';
 
 describe('subscriptions, payments, schedules, chat', () => {
   let t: TestApp;
@@ -36,6 +36,67 @@ describe('subscriptions, payments, schedules, chat', () => {
       .send({ amount: -1, currency: 'eur' })
       .expect(400);
     await t.http().post('/payments/create-payment-intent').send({ amount: 100, currency: 'eur' }).expect(401);
+  });
+
+  describe('PUT /users/user/stripe-subscription', () => {
+    const end = new Date(Date.now() + 20 * 24 * 3600 * 1000);
+    const body = (sub: string, cus: string) => ({
+      stripeCustomerId: cus,
+      stripeSubscriptionId: sub,
+      subscriptionValidUntil: '2099-01-01T00:00:00.000Z',
+    });
+
+    let bad: Awaited<ReturnType<typeof register>> | undefined;
+    const badAccount = async () => (bad ??= await register(t, 'stripe-bad'));
+
+    it("grants premium only for an active subscription Stripe confirms, and uses Stripe's period end", async () => {
+      const a = await register(t, 'stripe');
+      fakeSubscriptions.set('sub_ok', {
+        customerId: 'cus_ok',
+        customerEmail: a.email.toUpperCase(),
+        active: true,
+        currentPeriodEnd: end,
+      });
+      await t
+        .http()
+        .put('/users/user/stripe-subscription')
+        .set(a.auth)
+        .send(body('sub_ok', 'cus_ok'))
+        .expect(200, { success: true });
+      const current = await t.http().get('/subscription').set(a.auth).expect(200);
+      expect(current.body.plan).toBe('premium');
+      expect(new Date(current.body.validUntil).toISOString()).toBe(end.toISOString());
+    });
+
+    it.each([
+      ['unknown subscription', 'sub_missing', 'cus_x'],
+      ['inactive subscription', 'sub_inactive', 'cus_inactive'],
+      ['customer mismatch', 'sub_other', 'cus_wrong'],
+      ['subscription of another account', 'sub_foreign', 'cus_foreign'],
+    ])('refuses %s', async (_name, sub, cus) => {
+      const a = await badAccount();
+      fakeSubscriptions.set('sub_inactive', {
+        customerId: 'cus_inactive',
+        customerEmail: a.email,
+        active: false,
+        currentPeriodEnd: end,
+      });
+      fakeSubscriptions.set('sub_other', {
+        customerId: 'cus_real',
+        customerEmail: a.email,
+        active: true,
+        currentPeriodEnd: end,
+      });
+      fakeSubscriptions.set('sub_foreign', {
+        customerId: 'cus_foreign',
+        customerEmail: 'someone.else@example.com',
+        active: true,
+        currentPeriodEnd: end,
+      });
+      const res = await t.http().put('/users/user/stripe-subscription').set(a.auth).send(body(sub, cus)).expect(400);
+      expect(res.body.code).toBe('SUBSCRIPTION_NOT_VERIFIED');
+      expect((await t.http().get('/subscription').set(a.auth)).body.plan).toBe('free');
+    });
   });
 
   it('manages sharing schedules per user', async () => {
