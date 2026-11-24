@@ -54,3 +54,9 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# env files (keep the examples)
+.env
+envs/.env.*
+!envs/.env.example
+!.env.example

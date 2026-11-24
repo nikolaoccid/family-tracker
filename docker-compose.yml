@@ -4,9 +4,9 @@ services:
     container_name: familydb
     restart: always
     environment:
-      POSTGRES_DB: familytracker
-      POSTGRES_USER: familyuser
-      POSTGRES_PASSWORD: "tv9Wkd8USNMmcdCvSa4t4rTgbGWuipby"
+      POSTGRES_DB: ${POSTGRES_DB:-familytracker}
+      POSTGRES_USER: ${POSTGRES_USER:-familyuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - familydb_data:/var/lib/postgresql/data
     ports:
