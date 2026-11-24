@@ -83,7 +83,7 @@ src/
   bootstrap/     HTTP setup shared with tests, Swagger, OpenAPI generator
 test/            e2e tests against a real PostgreSQL
 scripts/         db.mjs (local Postgres), smoke.sh, compare-shapes.mjs
-docs/            openapi.json, adr/
+docs/            openapi.json
 ```
 
 ## Stack
@@ -155,7 +155,7 @@ npm run migration:revert                                      # undo the last on
 npm run migration:run:prod                                    # compiled output, for deploys
 ```
 
-Run migrations before the new version takes traffic. For a database created by the old `synchronize` setup.
+Run migrations before the new version takes traffic.
 
 ## API
 
@@ -166,16 +166,12 @@ Run migrations before the new version takes traffic. For a database created by t
 - Lists accept `limit` (max 1000) and `cursor`; the next cursor is in the `X-Next-Cursor` header.
 - Probes: `GET /health` (legacy), `/health/live`, `/health/ready` (database; turns 503 as soon as shutdown starts).
 
-## Not included, on purpose
+## Out of scope
 
 - **OpenTelemetry tracing and metrics:** one process and one database; pino request logs with a request id answer the questions that come up. Add an exporter when there is a second service to trace across.
 - **Transactional outbox:** the only side effects of a write are best-effort push notifications; there is no broker, so there is no dual write to make atomic.
 - **Job queue and retention job:** nothing runs in the background; the idempotency table is purged on write and the location history grows slowly.
 - **Separate database roles and migration lint (squawk):** worth doing for a hosted deployment; the project ships one role.
-
-## Decisions
-
-
 
 ## Screenshots
 
