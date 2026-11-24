@@ -2,6 +2,7 @@ import {
   Body,
   ClassSerializerInterceptor,
   Controller,
+  Delete,
   Get,
   Post,
   Put,
@@ -50,6 +51,12 @@ export class UsersController {
   ) {
     if (user.userRole !== UserRole.Admin) throw new ForbiddenError('ADMIN_ONLY', 'Admin role required');
     return sendPage(res, await this.users.findAll(pageRequest(query)));
+  }
+
+  /** Deletes the caller's account and personal data. */
+  @Delete('me')
+  async deleteMe(@AuthenticatedUser() user: User): Promise<void> {
+    await this.users.deleteAccount(user.id);
   }
 
   @Get('me')

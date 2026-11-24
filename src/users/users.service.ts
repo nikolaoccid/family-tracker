@@ -81,6 +81,11 @@ export class UsersService {
     return { success: true };
   }
 
+  /** Deletes the account; the database removes the user's locations, alerts and visits with it. */
+  async deleteAccount(userId: string): Promise<void> {
+    await this.users.delete(userId);
+  }
+
   /** Used by the subscriptions module for the in-app plan switch. */
   async setPlan(userId: string, plan: { isPremium: boolean; validUntil: Date | null }): Promise<void> {
     await this.users.update(userId, { isPremium: plan.isPremium, subscriptionValidUntil: plan.validUntil });

@@ -33,7 +33,11 @@ describe('migrations', () => {
     await ds.initialize();
     try {
       const applied = await ds.runMigrations();
-      expect(applied.map((m) => m.name)).toEqual(['InitialSchema1795482607423', 'AddIndexesAndChecks1795500000000']);
+      expect(applied.map((m) => m.name)).toEqual([
+        'InitialSchema1795482607423',
+        'AddIndexesAndChecks1795500000000',
+        'CascadePersonalData1795600000000',
+      ]);
 
       const tables = await ds.query<Array<{ table_name: string }>>(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`,
@@ -57,6 +61,7 @@ describe('migrations', () => {
       const pending = await ds.driver.createSchemaBuilder().log();
       expect(pending.upQueries.map((q) => q.query)).toEqual([]);
 
+      await ds.undoLastMigration();
       await ds.undoLastMigration();
       const indexes = await ds.query<Array<{ indexname: string }>>(
         `SELECT indexname FROM pg_indexes WHERE indexname = 'IDX_alerts_family_time'`,
