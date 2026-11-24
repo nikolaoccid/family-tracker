@@ -1,45 +1,38 @@
 import { Injectable } from '@nestjs/common';
 
+const APP_SCHEME = 'app.familytracker://';
+
+export interface MailTemplate {
+  subject: string;
+  template: string;
+  context: { deepLink: string };
+}
+
+/** Builds the app deep links and picks the template for each email. */
 @Injectable()
 export class MailTemplateService {
-  private readonly baseWebUrl = 'https://family-tracker.app';
-  private readonly baseAppScheme = 'app.familytracker://';
-
-  buildConfirmAccountTemplate(userId: string, token: string) {
-    const deepLink = `${this.baseAppScheme}confirm?userId=${userId}&token=${token}`;
-
-    return {
-      subject: 'Confirm your Family Tracker account',
-      template: 'confirm-account',
-      context: {
-        deepLink,
-      },
-    };
+  buildConfirmAccountTemplate(userId: string, token: string): MailTemplate {
+    return this.build(
+      'Confirm your Family Tracker account',
+      'confirm-account',
+      `confirm?userId=${userId}&token=${token}`,
+    );
   }
 
-  buildResetPasswordTemplate(userId: string, token: string) {
-    const deepLink = `${this.baseAppScheme}reset-password?userId=${userId}&token=${token}`;
-
-    return {
-      subject: 'Reset your Family Tracker password',
-      template: 'reset-password',
-      context: {
-        deepLink,
-      },
-    };
+  buildResetPasswordTemplate(userId: string, token: string): MailTemplate {
+    return this.build(
+      'Reset your Family Tracker password',
+      'reset-password',
+      `reset-password?userId=${userId}&token=${token}`,
+    );
   }
 
-  buildFamilyInviteTemplate(invitedEmail: string, token: string) {
-    const deepLink = `${this.baseAppScheme}family-invite?invitedEmail=${invitedEmail}&token=${token}`;
+  buildFamilyInviteTemplate(invitedEmail: string, token: string): MailTemplate {
+    const query = `family-invite?invitedEmail=${encodeURIComponent(invitedEmail)}&token=${token}`;
+    return this.build('You have been invited to join a Family Tracker family', 'join-family', query);
+  }
 
-    console.log('deepLink', invitedEmail, deepLink);
-
-    return {
-      subject: 'You have been invited to join a Family Tracker family',
-      template: 'join-family',
-      context: {
-        deepLink,
-      },
-    };
+  private build(subject: string, template: string, path: string): MailTemplate {
+    return { subject, template, context: { deepLink: `${APP_SCHEME}${path}` } };
   }
 }

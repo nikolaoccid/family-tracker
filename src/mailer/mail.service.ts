@@ -1,77 +1,35 @@
-import {
-  Injectable,
-  NotFoundException,
-  Inject,
-  forwardRef,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
-import { MailTemplateService } from './template.service';
-import { MailJwtService } from './mail-jwt.service';
-import { UsersService } from '../users/users.service';
+import { MailTokenService } from './mail-token.service';
+import { MailTemplate, MailTemplateService } from './template.service';
 
+/** Sends the transactional emails. Takes addresses as arguments so it never needs the users module. */
 @Injectable()
 export class MailService {
   constructor(
-    private readonly mailerService: MailerService,
-    private readonly templateService: MailTemplateService,
-    private readonly mailJwtService: MailJwtService,
-    @Inject(forwardRef(() => UsersService))
-    private readonly usersService: UsersService,
+    private readonly mailer: MailerService,
+    private readonly templates: MailTemplateService,
+    private readonly tokens: MailTokenService,
   ) {}
 
-  async sendConfirmAccountEmail(userId: string) {
-    const user = await this.usersService.getById(userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const token = this.mailJwtService.sign(userId.toString());
-    const template = this.templateService.buildConfirmAccountTemplate(
-      userId.toString(),
-      token,
-    );
-
-    return this.mailerService.sendMail({
-      to: user.email,
-      subject: template.subject,
-      template: template.template,
-      context: template.context,
-    });
+  sendConfirmAccountEmail(userId: string, email: string) {
+    const token = this.tokens.sign(userId);
+    return this.send(email, this.templates.buildConfirmAccountTemplate(userId, token));
   }
 
-  async sendResetPasswordEmail(userId: string) {
-    const user = await this.usersService.getById(userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const token = this.mailJwtService.sign(userId.toString());
-    const template = this.templateService.buildResetPasswordTemplate(
-      userId.toString(),
-      token,
-    );
-
-    const res = await this.mailerService.sendMail({
-      to: user.email,
-      subject: template.subject,
-      template: template.template,
-      context: template.context,
-    });
-    return res;
+  sendResetPasswordEmail(userId: string, email: string) {
+    const token = this.tokens.sign(userId);
+    return this.send(email, this.templates.buildResetPasswordTemplate(userId, token));
   }
 
-  async sendFamilyInvitationEmail(invitedEmail: string, familyId: string) {
-    const token = this.mailJwtService.signFamilyInvite(
-      familyId,
-      invitedEmail.toString(),
-    );
-    const template = this.templateService.buildFamilyInviteTemplate(
-      invitedEmail.toString(),
-      token,
-    );
+  sendFamilyInvitationEmail(invitedEmail: string, familyId: string) {
+    const token = this.tokens.signFamilyInvite(familyId, invitedEmail);
+    return this.send(invitedEmail, this.templates.buildFamilyInviteTemplate(invitedEmail, token));
+  }
 
-    return this.mailerService.sendMail({
-      to: invitedEmail,
+  private send(to: string, template: MailTemplate) {
+    return this.mailer.sendMail({
+      to,
       subject: template.subject,
       template: template.template,
       context: template.context,

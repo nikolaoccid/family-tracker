@@ -5,18 +5,30 @@ import {
   Get,
   Post,
   Put,
-  Req,
-  UnauthorizedException,
+  Query,
+  Res,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-
-import { AuthenticatedUser } from '../auth/decorators/authenticated-user.decorator';
-import { User } from './user.entity';
-import { UsersService } from './users.service';
-import { JwtService } from '../auth/jwt.service';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { AccessTokenService } from '../common/security/access-token.service';
+import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
+import { Public } from '../common/auth/public.decorator';
+import { ForbiddenError, UnauthorizedError } from '../common/errors/domain-error';
+import { PageQueryDto, pageRequest, sendPage } from '../common/pagination/pagination';
+import {
+  CompleteResetDto,
+  CreateUserDto,
+  ResetPasswordDto,
+  SetStripeSubscriptionDto,
+  UpdateUserDto,
+} from './dto/user.dto';
+import { User, UserRole } from './entities/user.entity';
 import { HashService } from './hash.service';
-import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
+import { UsersService } from './users.service';
+
+const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
 
 @Controller('users')
 @ApiTags('Users')
@@ -24,14 +36,19 @@ import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
 @UseInterceptors(ClassSerializerInterceptor)
 export class UsersController {
   constructor(
-    private readonly usersService: UsersService,
-    private readonly jwtService: JwtService,
+    private readonly users: UsersService,
+    private readonly tokens: AccessTokenService,
     private readonly hashService: HashService,
   ) {}
 
   @Get()
-  async getAll() {
-    return await this.usersService.findAll();
+  async getAll(
+    @AuthenticatedUser() user: User,
+    @Query() query: PageQueryDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (user.userRole !== UserRole.Admin) throw new ForbiddenError('ADMIN_ONLY', 'Admin role required');
+    return sendPage(res, await this.users.findAll(pageRequest(query)));
   }
 
   @Get('me')
@@ -39,68 +56,40 @@ export class UsersController {
     return user;
   }
 
+  /** Registers a user; for an existing email with the right password it behaves like a login. */
+  @Public()
+  @Throttle(AUTH_LIMIT)
   @Post()
-  async create(@Body() createUserDto: CreateUserDto) {
-    const existingUser = await this.usersService.getByEmail(
-      createUserDto.email,
-    );
-    let user: User;
-
-    if (existingUser) {
-      const isPasswordMatch = await this.hashService.isMatch(
-        createUserDto.password,
-        existingUser.passwordHash,
-      );
-      if (!isPasswordMatch) {
-        throw new UnauthorizedException(
-          "Password does not match the existing user's password",
-        );
-      }
-      user = existingUser;
-    } else {
-      const newUser = await this.usersService.create(createUserDto);
-      if (newUser) {
-        //TODO return
-        // await this.mailService.sendConfirmAccountEmail(newUser.id);
-        console.log('mail sent');
-      }
-      user = newUser;
+  async create(@Body() dto: CreateUserDto) {
+    const existing = await this.users.getByEmail(dto.email);
+    if (existing && !(await this.hashService.isMatch(dto.password, existing.passwordHash))) {
+      throw new UnauthorizedError('PASSWORD_MISMATCH', "Password does not match the existing user's password");
     }
-
-    if (!user) {
-      throw new UnauthorizedException('User not created');
-    }
-
-    return {
-      user,
-      token: this.jwtService.sign(user),
-    };
+    const user = existing ?? (await this.users.create(dto));
+    return { user, token: this.tokens.sign(user.id) };
   }
 
+  @Public()
+  @Throttle(AUTH_LIMIT)
   @Post('reset-password')
-  async resetPassword(@Body('email') email: string) {
-    return await this.usersService.resetPassword(email);
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    return await this.users.requestPasswordReset(dto.email);
   }
 
+  @Public()
+  @Throttle(AUTH_LIMIT)
   @Post('complete-reset')
-  async completePasswordReset(
-    @Body('token') token: string,
-    @Body('newPassword') newPassword: string,
-  ) {
-    return await this.usersService.completePasswordReset(token, newPassword);
+  async completePasswordReset(@Body() dto: CompleteResetDto) {
+    return await this.users.completePasswordReset(dto.token, dto.newPassword);
   }
 
   @Put('/user/stripe-subscription')
-  setStripeSubscription(@Req() req, @Body() dto: SetStripeSubscriptionDto) {
-    return this.usersService.setStripeSubscription(req.user.id, dto);
+  setStripeSubscription(@AuthenticatedUser() user: User, @Body() dto: SetStripeSubscriptionDto) {
+    return this.users.setStripeSubscription(user.id, dto);
   }
 
   @Put('/profile')
-  async updateProfile(
-    @AuthenticatedUser() user: User,
-    @Body() userData: Partial<User>,
-  ) {
-    const updatedUser = await this.usersService.updateUser(user.id, userData);
-    return updatedUser;
+  updateProfile(@AuthenticatedUser() user: User, @Body() dto: UpdateUserDto) {
+    return this.users.updateProfile(user.id, dto);
   }
 }

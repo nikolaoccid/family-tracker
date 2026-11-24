@@ -1,46 +1,33 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { join } from 'node:path';
+import { Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { MailService } from './mail.service';
-import { MailController } from './mail.controller';
-import { ConfigModule } from '@nestjs/config';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
-import { Config } from '../utils/config.service';
+import { AppConfig } from '../common/config/app-config';
+import { MailTokenService } from './mail-token.service';
+import { MailService } from './mail.service';
 import { MailTemplateService } from './template.service';
-import { MailJwtService } from './mail-jwt.service';
-import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
-    ConfigModule,
-    forwardRef(() => UsersModule),
     MailerModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [Config],
-      useFactory: (config: Config) => ({
+      inject: [AppConfig],
+      useFactory: (config: AppConfig) => ({
         transport: {
-          host: config.mailHost(),
-          port: config.mailPort(),
+          host: config.mail.host,
+          port: config.mail.port,
           secure: true,
-          auth: {
-            user: config.mailUser(),
-            pass: config.mailPass(),
-          },
+          auth: { user: config.mail.user, pass: config.mail.pass },
         },
-        defaults: {
-          from: config.mailFrom(),
-        },
+        defaults: { from: config.mail.from },
         template: {
-          dir: __dirname + '/../mailer/templates',
+          dir: join(__dirname, 'templates'),
           adapter: new HandlebarsAdapter(),
-          options: {
-            strict: true,
-          },
+          options: { strict: true },
         },
       }),
     }),
   ],
-  controllers: [MailController],
-  providers: [MailService, MailTemplateService, Config, MailJwtService],
-  exports: [MailService, MailTemplateService, MailJwtService],
+  providers: [MailService, MailTemplateService, MailTokenService],
+  exports: [MailService, MailTokenService],
 })
 export class MailModule {}

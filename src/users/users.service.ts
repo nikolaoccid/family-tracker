@@ -1,101 +1,94 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-
+import { Page, PageRequest, toPage } from '../common/pagination/pagination';
+import { InvalidError, NotFoundError } from '../common/errors/domain-error';
+import { MailService, MailTokenService } from '../mailer';
+import { PrivacySettingsService } from '../privacy-settings';
+import { CreateUserDto, SetStripeSubscriptionDto, UpdateUserDto } from './dto/user.dto';
+import { User } from './entities/user.entity';
 import { HashService } from './hash.service';
-import { User } from './user.entity';
-import { MailService } from '../mailer/mail.service';
-import { MailJwtService } from '../mailer/mail-jwt.service';
-import { CreateUserDto, SetStripeSubscriptionDto } from '../models/user.model';
-import { PrivacySettings } from '../entitites/privacy-settings.entity';
+import { pickProfileChanges } from './profile';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User) private userRepository: Repository<User>,
-    @InjectRepository(PrivacySettings)
-    private privacySettingsRepository: Repository<PrivacySettings>,
-    private hashService: HashService,
-    private mailService: MailService,
-    private mailJwtService: MailJwtService,
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly hashService: HashService,
+    private readonly mail: MailService,
+    private readonly mailTokens: MailTokenService,
+    private readonly privacySettings: PrivacySettingsService,
   ) {}
 
-  async create(createUserDto: CreateUserDto) {
-    const user = new User();
-    user.email = createUserDto.email;
-    user.name = createUserDto.name ?? 'User';
-    user.passwordHash = await this.hashService.hashPassword(
-      createUserDto.password,
-    );
-    const savedUser = await this.userRepository.save(user);
-
-    const privacySettings = new PrivacySettings();
-    privacySettings.user = savedUser;
-    privacySettings.selectedMembers = [];
-    await this.privacySettingsRepository.save(privacySettings);
-    return savedUser;
-  }
-
-  async findAll() {
-    return await this.userRepository.find();
-  }
-
-  async getByEmail(email: string) {
-    return await this.userRepository.findOneBy({ email });
-  }
-
-  async getById(id: string) {
-    return await this.userRepository.findOne({
-      where: { id },
-      relations: ['privacySettings'],
+  async create(dto: CreateUserDto): Promise<User> {
+    const user = this.users.create({
+      email: dto.email,
+      name: dto.name ?? 'User',
+      passwordHash: await this.hashService.hashPassword(dto.password),
     });
+    const saved = await this.users.save(user);
+    await this.privacySettings.createDefaults(saved);
+    return saved;
   }
 
-  async resetPassword(email: string) {
-    const user = await this.userRepository.findOneBy({ email });
-    if (!user) {
-      throw new Error('User not found');
-    }
-    await this.mailService.sendResetPasswordEmail(user.id);
+  async findAll({ limit, after }: PageRequest): Promise<Page<User>> {
+    const qb = this.users.createQueryBuilder('user').orderBy('user.createdAt', 'ASC').addOrderBy('user.id', 'ASC');
+    if (after) qb.where('(user.createdAt, user.id) > (:ts, :id)', { ts: after[0], id: after[1] });
+    const rows = await qb.take(limit + 1).getMany();
+    return toPage(rows, limit, (u) => [u.createdAt.toISOString(), u.id]);
+  }
+
+  getByEmail(email: string): Promise<User | null> {
+    return this.users.findOneBy({ email });
+  }
+
+  getById(id: string): Promise<User | null> {
+    return this.users.findOne({ where: { id }, relations: ['privacySettings'] });
+  }
+
+  async requireById(id: string): Promise<User> {
+    const user = await this.getById(id);
+    if (!user) throw new NotFoundError('USER_NOT_FOUND', 'User not found');
+    return user;
+  }
+
+  /** Always succeeds from the caller's view so the endpoint cannot be used to probe for accounts. */
+  async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.getByEmail(email);
+    if (user) await this.mail.sendResetPasswordEmail(user.id, user.email);
   }
 
   async completePasswordReset(token: string, newPassword: string) {
-    const validToken = this.mailJwtService.verify(token);
-    if (!validToken || !validToken.userId) {
-      throw new Error('Invalid or expired token');
+    let userId: string;
+    try {
+      userId = this.mailTokens.verify(token).userId;
+    } catch {
+      throw new InvalidError('INVALID_RESET_TOKEN', 'Invalid or expired token');
     }
-
-    const user = await this.getById(validToken.userId);
-    if (!user) {
-      throw new Error('User not found');
-    }
+    const user = await this.requireById(userId);
     user.passwordHash = await this.hashService.hashPassword(newPassword);
-    await this.userRepository.save(user);
-    return {
-      message: 'Password has been reset successfully',
-      userId: user.id,
-    };
+    await this.users.save(user);
+    return { message: 'Password has been reset successfully', userId: user.id };
   }
 
   async setStripeSubscription(userId: string, dto: SetStripeSubscriptionDto) {
-    await this.userRepository.update(userId, {
+    await this.users.update(userId, {
       stripeCustomerId: dto.stripeCustomerId,
       stripeSubscriptionId: dto.stripeSubscriptionId,
       subscriptionValidUntil: new Date(dto.subscriptionValidUntil),
       isPremium: true,
     });
-
     return { success: true };
   }
 
-  async updateUser(id: string, userData: Partial<User>) {
-    const user = await this.getById(id);
-    if (!user) {
-      throw new Error('User not found');
-    }
+  /** Used by the subscriptions module for the in-app plan switch. */
+  async setPlan(userId: string, plan: { isPremium: boolean; validUntil: Date | null }): Promise<void> {
+    await this.users.update(userId, { isPremium: plan.isPremium, subscriptionValidUntil: plan.validUntil });
+  }
 
-    Object.assign(user, userData);
-    await this.userRepository.save(user);
-    return user;
+  async updateProfile(id: string, dto: UpdateUserDto): Promise<User> {
+    const user = await this.requireById(id);
+    Object.assign(user, pickProfileChanges(dto));
+    return this.users.save(user);
   }
 }

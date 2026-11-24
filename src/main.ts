@@ -1,30 +1,24 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ValidationPipe } from '@nestjs/common';
+import { configureApp } from './bootstrap/configure-app';
+import { setupSwagger } from './bootstrap/swagger';
+import { AppConfig, ConfigError } from './common/config/app-config';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
-    cors: { credentials: true, origin: true },
-  });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  const config = app.get(AppConfig);
+  app.useLogger(app.get(Logger));
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-    }),
-  );
-  const config = new DocumentBuilder()
-    .setTitle('Family tracker API')
-    .setDescription('The family tracker API')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
+  configureApp(app, config);
+  setupSwagger(app);
 
-  const documentFactory = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('/', app, documentFactory, {
-    swaggerOptions: { persistAuthorization: true },
-  });
-
-  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+  await app.listen(config.port, '0.0.0.0');
 }
-void bootstrap();
+
+bootstrap().catch((error: unknown) => {
+  // Config errors are operator mistakes: print them plainly instead of a stack trace.
+  process.stderr.write(`${error instanceof ConfigError ? error.message : String(error)}\n`);
+  process.exit(1);
+});
