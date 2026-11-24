@@ -92,6 +92,8 @@ describe('accounts', () => {
   });
 
   describe('Google sign-in', () => {
+    beforeEach(() => t.resetRateLimits());
+
     it('creates an account without a usable password and rejects password login for it', async () => {
       const email = `${unique('google')}@example.com`;
       const res = await t
@@ -124,13 +126,13 @@ describe('accounts', () => {
       const again = await t
         .http()
         .post('/auth/google')
-        .send({ idToken: `good:sub-linked:${a.email}` })
+        .send({ idToken: `good:sub-${a.email}:${a.email}` })
         .expect(201);
       expect(again.body.user.id).toBe(a.id);
       const second = await t
         .http()
         .post('/auth/google')
-        .send({ idToken: `good:sub-linked:${a.email}` })
+        .send({ idToken: `good:sub-${a.email}:${a.email}` })
         .expect(201);
       expect(second.body.user.id).toBe(a.id);
       await t.http().post('/auth/login/jwt').send({ email: a.email, password: 'Passw0rd!e2e' }).expect(201);

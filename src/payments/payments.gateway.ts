@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import Stripe from 'stripe';
 import { AppConfig } from '../common/config/app-config';
 import { UnavailableError } from '../common/errors/domain-error';
+import { BreakerRegistry, UpstreamFailure } from '../common/http/circuit-breaker';
 
 export interface PaymentIntentRequest {
   amount: number;
@@ -30,21 +31,27 @@ export class PaymentsGateway {
   private readonly logger = new Logger(PaymentsGateway.name);
   private readonly stripe: Stripe;
 
-  constructor(config: AppConfig) {
+  constructor(
+    config: AppConfig,
+    private readonly breakers: BreakerRegistry,
+  ) {
     this.stripe = new Stripe(config.stripeSecretKey, { timeout: STRIPE_TIMEOUT_MS, maxNetworkRetries: 2 });
   }
 
   async createPaymentIntent({ amount, currency, email }: PaymentIntentRequest): Promise<PaymentIntentResult> {
     try {
-      const customer = await this.stripe.customers.create({ email });
-      const intent = await this.stripe.paymentIntents.create({
-        amount,
-        currency,
-        customer: customer.id,
-        automatic_payment_methods: { enabled: true },
+      return await this.guard(async () => {
+        const customer = await this.stripe.customers.create({ email });
+        const intent = await this.stripe.paymentIntents.create({
+          amount,
+          currency,
+          customer: customer.id,
+          automatic_payment_methods: { enabled: true },
+        });
+        return { clientSecret: intent.client_secret, customerId: customer.id };
       });
-      return { clientSecret: intent.client_secret, customerId: customer.id };
     } catch (err) {
+      if (err instanceof UnavailableError) throw err;
       this.logger.error({ err }, 'Stripe payment intent failed');
       throw new UnavailableError('PAYMENT_PROVIDER_ERROR', 'Failed to create payment intent');
     }
@@ -53,7 +60,7 @@ export class PaymentsGateway {
   /** Reads a subscription from Stripe; null when Stripe does not know it. */
   async retrieveSubscription(subscriptionId: string): Promise<VerifiedSubscription | null> {
     try {
-      const sub = await this.stripe.subscriptions.retrieve(subscriptionId, { expand: ['customer'] });
+      const sub = await this.guard(() => this.stripe.subscriptions.retrieve(subscriptionId, { expand: ['customer'] }));
       const customer = typeof sub.customer === 'string' ? null : sub.customer;
       const periodEnd = sub.items.data[0]?.current_period_end ?? 0;
       return {
@@ -68,4 +75,24 @@ export class PaymentsGateway {
       throw new UnavailableError('PAYMENT_PROVIDER_ERROR', 'Could not verify the subscription');
     }
   }
+
+  /** Runs a Stripe call behind the "stripe" circuit breaker; only outages (not rejected requests) count against it. */
+  private guard<T>(call: () => Promise<T>): Promise<T> {
+    return this.breakers.run('stripe', async () => {
+      try {
+        return await call();
+      } catch (err) {
+        if (isOutage(err)) throw new UpstreamFailure(String(err));
+        throw err;
+      }
+    });
+  }
+}
+
+function isOutage(err: unknown): boolean {
+  return (
+    err instanceof Stripe.errors.StripeConnectionError ||
+    err instanceof Stripe.errors.StripeAPIError ||
+    err instanceof Stripe.errors.StripeRateLimitError
+  );
 }

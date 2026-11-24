@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UnavailableError } from '../errors/domain-error';
+import { BreakerRegistry, UpstreamFailure } from './circuit-breaker';
 
 export interface HttpRequest {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -36,6 +37,8 @@ export function backoffDelay(attempt: number, baseMs = 200, random = Math.random
 export class HttpClient {
   private readonly logger = new Logger(HttpClient.name);
 
+  constructor(private readonly breakers: BreakerRegistry = new BreakerRegistry()) {}
+
   async request<T = unknown>(url: string, options: HttpRequest = {}): Promise<HttpResponse<T>> {
     const method = options.method ?? 'GET';
     const canRetry = options.idempotent ?? IDEMPOTENT_METHODS.has(method);
@@ -44,19 +47,45 @@ export class HttpClient {
 
     for (let attempt = 0; attempt < attempts; attempt++) {
       try {
-        const res = await this.once(url, method, options);
+        const res = await this.guarded(url, method, options);
         if (res.status >= 500 && attempt < attempts - 1) {
           lastError = new Error(`upstream status ${res.status}`);
         } else {
           return await this.toResponse<T>(res);
         }
       } catch (error) {
+        if (error instanceof UnavailableError && error.code === 'UPSTREAM_CIRCUIT_OPEN') throw error;
         lastError = error;
       }
       if (attempt < attempts - 1) await wait(backoffDelay(attempt));
     }
     this.logger.warn({ url: new URL(url).host, err: lastError }, 'Outbound request failed');
     throw new UnavailableError('UPSTREAM_UNAVAILABLE', 'An upstream service is unavailable');
+  }
+
+  /** One attempt behind the host's circuit breaker; 5xx answers and transport errors count as failures. */
+  private guarded(url: string, method: string, options: HttpRequest): Promise<Response> {
+    return this.breakers
+      .run(new URL(url).host, async () => {
+        let res: Response;
+        try {
+          res = await this.once(url, method, options);
+        } catch (error) {
+          throw new UpstreamFailure(String(error));
+        }
+        if (res.status >= 500) {
+          // Keep the response for the caller, but let the breaker see an outage.
+          throw Object.assign(new UpstreamFailure(`status ${res.status}`), { response: res });
+        }
+        return res;
+      })
+      .catch((error: unknown) => {
+        if (error instanceof UpstreamFailure) {
+          const response = (error as UpstreamFailure & { response?: Response }).response;
+          if (response) return response;
+        }
+        throw error;
+      });
   }
 
   private once(url: string, method: string, options: HttpRequest): Promise<Response> {

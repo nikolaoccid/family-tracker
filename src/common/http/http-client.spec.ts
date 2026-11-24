@@ -2,6 +2,7 @@ import { createServer, Server, ServerResponse } from 'node:http';
 import { Logger } from '@nestjs/common';
 import { AddressInfo } from 'node:net';
 import { UnavailableError } from '../errors/domain-error';
+import { BreakerRegistry } from './circuit-breaker';
 import { backoffDelay, HttpClient } from './http-client';
 
 /** A deliberately misbehaving upstream: slow, failing, or sending garbage. */
@@ -75,6 +76,54 @@ describe('HttpClient', () => {
     await new Promise<void>((done) => upstream.server.close(() => done()));
     await expect(client.request(url, { retries: 0, timeoutMs: 500 })).rejects.toBeInstanceOf(UnavailableError);
     upstream.server.listen(0); // keep afterEach happy
+  });
+});
+
+describe('HttpClient circuit breaker', () => {
+  const breakers = () => new BreakerRegistry({ volumeThreshold: 3, resetTimeoutMs: 150 });
+
+  it('fails fast while an upstream keeps failing, then recovers', async () => {
+    let healthy = false;
+    upstream = await fakeUpstream((res) => {
+      res.statusCode = healthy ? 200 : 503;
+      res.end('{}');
+    });
+    const guarded = new HttpClient(breakers());
+    for (let i = 0; i < 3; i++) await guarded.request(upstream.url, { method: 'POST', body: {} });
+    const hits = upstream.hits();
+
+    await expect(guarded.request(upstream.url, { method: 'POST', body: {} })).rejects.toMatchObject({
+      code: 'UPSTREAM_CIRCUIT_OPEN',
+    });
+    expect(upstream.hits()).toBe(hits);
+
+    healthy = true;
+    await new Promise((r) => setTimeout(r, 200));
+    await expect(guarded.request(upstream.url, { method: 'POST', body: {} })).resolves.toMatchObject({ status: 200 });
+  });
+
+  it('is not tripped by 4xx answers', async () => {
+    upstream = await fakeUpstream((res) => {
+      res.statusCode = 404;
+      res.end();
+    });
+    const guarded = new HttpClient(breakers());
+    for (let i = 0; i < 8; i++) await expect(guarded.request(upstream.url)).resolves.toMatchObject({ status: 404 });
+    expect(upstream.hits()).toBe(8);
+  });
+
+  it('opens after timeouts too, so slow upstreams stop tying up requests', async () => {
+    upstream = await fakeUpstream(() => undefined);
+    const guarded = new HttpClient(breakers());
+    for (let i = 0; i < 3; i++)
+      await expect(guarded.request(upstream.url, { timeoutMs: 50, retries: 0 })).rejects.toBeInstanceOf(
+        UnavailableError,
+      );
+    const started = Date.now();
+    await expect(guarded.request(upstream.url, { timeoutMs: 2000, retries: 0 })).rejects.toMatchObject({
+      code: 'UPSTREAM_CIRCUIT_OPEN',
+    });
+    expect(Date.now() - started).toBeLessThan(200);
   });
 });
 
