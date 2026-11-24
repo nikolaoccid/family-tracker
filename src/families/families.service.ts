@@ -11,6 +11,19 @@ import { canManageMembers, canRemoveMember } from './domain/roles';
 import { Family } from './entities/family.entity';
 import { FamilyMember, MemberRole } from './entities/family-member.entity';
 
+/** Other members must not receive each other's push tokens or billing identifiers. */
+function withoutPrivateFields({ pushTokens: _tokens, user, ...member }: FamilyMember) {
+  if (!user) return { ...member, user };
+  const {
+    passwordHash: _p,
+    stripeCustomerId: _c,
+    stripeSubscriptionId: _s,
+    subscriptionValidUntil: _v,
+    ...publicUser
+  } = user;
+  return { ...member, user: publicUser };
+}
+
 export interface MemberLocationUpdate {
   latitude: number;
   longitude: number;
@@ -147,15 +160,16 @@ export class FamiliesService {
   }
 
   /** Members of a family whose latest reported location lists the viewer as allowed to see it. */
-  async visibleLocations(familyId: string, viewerId: string): Promise<FamilyMember[]> {
+  async visibleLocations(familyId: string, viewerId: string) {
     await this.requireMembership(familyId, viewerId);
-    return this.members
+    const rows = await this.members
       .createQueryBuilder('member')
       .leftJoinAndSelect('member.user', 'user')
       .leftJoinAndSelect('member.latestLocation', 'latestLocation')
       .where('member.familyId = :familyId', { familyId })
       .andWhere(":viewerId = ANY(string_to_array(latestLocation.whoCanSeeLocation, ','))", { viewerId })
       .getMany();
+    return rows.map(withoutPrivateFields);
   }
 
   async recordLocation(userId: string, point: MemberLocationUpdate, latestLocationId: string): Promise<void> {
