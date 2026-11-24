@@ -5,8 +5,13 @@ import { AppModule } from './app.module';
 import { configureApp } from './bootstrap/configure-app';
 import { setupSwagger } from './bootstrap/swagger';
 import { AppConfig, ConfigError } from './common/config/app-config';
+import { loadEnvFiles, processEnv } from './common/config/load-env';
 
 async function bootstrap(): Promise<void> {
+  // Fail fast with a readable message before Nest starts wiring modules.
+  loadEnvFiles();
+  AppConfig.fromEnv(processEnv());
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const config = app.get(AppConfig);
   app.useLogger(app.get(Logger));
