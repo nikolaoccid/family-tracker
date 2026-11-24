@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Idempotent } from '../common/idempotency/idempotent.decorator';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import { pageRequest, sendPage } from '../common/pagination/pagination';
 import { PageQueryDto } from '../common/pagination/page-query.dto';
@@ -29,6 +30,7 @@ export class SafeZonesController {
     return this.zones.get(id, user.id);
   }
 
+  @Idempotent()
   @Post('/safe-zone')
   create(@AuthenticatedUser() user: User, @Body() dto: CreateSafeZoneDto) {
     return this.zones.create(dto, user.id);

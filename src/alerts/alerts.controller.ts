@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Idempotent } from '../common/idempotency/idempotent.decorator';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import { pageRequest, sendPage } from '../common/pagination/pagination';
 import { PageQueryDto } from '../common/pagination/page-query.dto';
@@ -24,11 +25,13 @@ export class AlertsController {
     return sendPage(res, await this.alerts.listForViewer(familyId, user.id, pageRequest(query)));
   }
 
+  @Idempotent()
   @Post('alert/emergency')
   emergency(@AuthenticatedUser() user: User, @Body() dto: RaiseAlertDto) {
     return this.raise(user, dto, 'emergency', `Emergency alert for ${user.name}`);
   }
 
+  @Idempotent()
   @Post('/alert/heading-home')
   headingHome(@AuthenticatedUser() user: User, @Body() dto: RaiseAlertDto) {
     return this.raise(user, dto, 'heading_home', `Heading home alert for ${user.name}`);

@@ -10,6 +10,7 @@ import { AppConfig } from './common/config/app-config';
 import { AppConfigModule } from './common/config/config.module';
 import { databaseModule } from './common/database/database.module';
 import { GlobalExceptionFilter } from './common/errors/global-exception.filter';
+import { IdempotencyModule } from './common/idempotency/idempotency.module';
 import { HttpModule } from './common/http/http.module';
 import { loggingModule } from './common/logging/logging.module';
 import { SecurityModule } from './common/security/security.module';
@@ -32,6 +33,7 @@ import { ZoneAnalyticsModule } from './zone-analytics';
     databaseModule,
     SecurityModule,
     HttpModule,
+    IdempotencyModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     CookieSessionModule.forRootAsync({
       inject: [AppConfig],

@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Idempotent } from '../common/idempotency/idempotent.decorator';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import type { User } from '../users';
 import { CreateFamilyDto, FamilyInviteDto, UpdateFamilyDto } from './dto/family.dto';
@@ -12,6 +13,7 @@ import { FamiliesService } from './families.service';
 export class FamiliesController {
   constructor(private readonly families: FamiliesService) {}
 
+  @Idempotent()
   @Post()
   create(@AuthenticatedUser() user: User, @Body() dto: CreateFamilyDto) {
     return this.families.createFamily(dto, user.id);

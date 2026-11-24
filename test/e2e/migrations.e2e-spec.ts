@@ -38,6 +38,7 @@ describe('migrations', () => {
         'AddIndexesAndChecks1795500000000',
         'CascadePersonalData1795600000000',
         'GoogleAccounts1795700000000',
+        'IdempotencyKeys1795800000000',
       ]);
 
       const tables = await ds.query<Array<{ table_name: string }>>(
@@ -62,6 +63,7 @@ describe('migrations', () => {
       const pending = await ds.driver.createSchemaBuilder().log();
       expect(pending.upQueries.map((q) => q.query)).toEqual([]);
 
+      await ds.undoLastMigration();
       await ds.undoLastMigration();
       await ds.undoLastMigration();
       await ds.undoLastMigration();
