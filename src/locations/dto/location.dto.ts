@@ -1,5 +1,5 @@
 import { IsArray, IsDateString, IsLatitude, IsLongitude, IsNumber, IsOptional, IsString } from 'class-validator';
-import { PageQueryDto } from '../../common/pagination/pagination';
+import { PageQueryDto } from '../../common/pagination/page-query.dto';
 
 export class LocationDto {
   @IsLatitude() latitude: number;

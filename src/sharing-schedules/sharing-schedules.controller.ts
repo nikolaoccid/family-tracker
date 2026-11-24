@@ -15,7 +15,8 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
-import { PageQueryDto, pageRequest, sendPage } from '../common/pagination/pagination';
+import { pageRequest, sendPage } from '../common/pagination/pagination';
+import { PageQueryDto } from '../common/pagination/page-query.dto';
 import type { User } from '../users';
 import { SharingScheduleInputDto, UpdateSharingScheduleDto } from './dto/sharing-schedule.dto';
 import { SharingSchedule } from './entities/sharing-schedule.entity';

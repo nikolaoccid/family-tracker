@@ -1,26 +1,6 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import type { Response } from 'express';
 import { InvalidError } from '../errors/domain-error';
-
-export const DEFAULT_PAGE_LIMIT = 500;
-export const MAX_PAGE_LIMIT = 1000;
-export const NEXT_CURSOR_HEADER = 'X-Next-Cursor';
-
-/** Optional paging inputs shared by every list endpoint. Omitting both keeps the old unpaged behaviour (up to the default cap). */
-export class PageQueryDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(MAX_PAGE_LIMIT)
-  limit?: number;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(300)
-  cursor?: string;
-}
+import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, NEXT_CURSOR_HEADER, PageQueryDto } from './page-query.dto';
 
 export function resolveLimit(limit?: number): number {
   return Math.min(Math.max(limit ?? DEFAULT_PAGE_LIMIT, 1), MAX_PAGE_LIMIT);

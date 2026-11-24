@@ -2,7 +2,8 @@ import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Res }
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
-import { PageQueryDto, pageRequest, sendPage } from '../common/pagination/pagination';
+import { pageRequest, sendPage } from '../common/pagination/pagination';
+import { PageQueryDto } from '../common/pagination/page-query.dto';
 import type { User } from '../users';
 import { AlertsService } from './alerts.service';
 import { RaiseAlertDto } from './dto/alert.dto';

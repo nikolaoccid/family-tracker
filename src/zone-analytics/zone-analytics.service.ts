@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import { ForbiddenError, NotFoundError } from '../common/errors/domain-error';
-import { MAX_PAGE_LIMIT, Page, PageRequest, toPage } from '../common/pagination/pagination';
+import { Page, PageRequest, toPage } from '../common/pagination/pagination';
+import { MAX_PAGE_LIMIT } from '../common/pagination/page-query.dto';
 import { FamiliesService } from '../families';
 import { filterVisitsByRange, summarizeVisits } from './domain/aggregate';
 import { ZoneAnalytics } from './entities/zone-analytics.entity';
@@ -50,7 +51,7 @@ export class ZoneAnalyticsService {
 
   async summaryForUser(viewerId: string, userId: string, startDate?: string, endDate?: string) {
     await this.assertMaySee(viewerId, userId);
-    const records = await this.analytics.find({ where: { userId } });
+    const records = await this.analytics.find({ where: { userId }, take: MAX_PAGE_LIMIT });
     const all = await this.loadVisits(records.map((r) => r.id));
     const now = new Date();
 

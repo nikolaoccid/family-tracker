@@ -1,4 +1,5 @@
-import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, decodeCursor, encodeCursor, resolveLimit, toPage } from './pagination';
+import { decodeCursor, encodeCursor, resolveLimit, toPage } from './pagination';
+import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT } from './page-query.dto';
 
 describe('resolveLimit', () => {
   it('defaults and caps', () => {

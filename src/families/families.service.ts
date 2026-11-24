@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ForbiddenError, NotFoundError } from '../common/errors/domain-error';
+import { MAX_PAGE_LIMIT } from '../common/pagination/page-query.dto';
 import { MailService, MailTokenService } from '../mailer';
 import { UsersService } from '../users';
 import { CreateFamilyDto, UpdateFamilyDto } from './dto/family.dto';
@@ -23,6 +24,9 @@ function withoutPrivateFields({ pushTokens: _tokens, user, ...member }: FamilyMe
   } = user;
   return { ...member, user: publicUser };
 }
+
+/** A family or a user's memberships are small by nature; the bound only guards against runaway data. */
+const BOUND = MAX_PAGE_LIMIT;
 
 export interface MemberLocationUpdate {
   latitude: number;
@@ -56,7 +60,7 @@ export class FamiliesService {
   async createFamily(dto: CreateFamilyDto, userId: string) {
     const family = await this.families.save(this.families.create({ ...dto, ownerId: userId }));
     await this.members.save(this.members.create({ familyId: family.id, userId, role: 'admin', isSharing: true }));
-    family.members = await this.members.findBy({ familyId: family.id });
+    family.members = await this.members.find({ where: { familyId: family.id }, take: BOUND });
     return family;
   }
 
@@ -149,13 +153,13 @@ export class FamiliesService {
   async peerUserIds(userId: string): Promise<string[]> {
     const membership = await this.findMembership(userId);
     if (!membership) return [];
-    const rows = await this.members.findBy({ familyId: membership.familyId });
+    const rows = await this.members.find({ where: { familyId: membership.familyId }, take: BOUND });
     return rows.flatMap((m) => (m.userId && m.userId !== userId ? [m.userId] : []));
   }
 
   /** Id and display name of every registered member, for the chat provider. */
   async memberProfiles(familyId: string): Promise<Array<{ id: string; name: string }>> {
-    const rows = await this.members.find({ where: { familyId }, relations: ['user'] });
+    const rows = await this.members.find({ where: { familyId }, relations: ['user'], take: BOUND });
     return rows.flatMap((m) => (m.user ? [{ id: m.user.id, name: m.user.name }] : []));
   }
 
@@ -198,12 +202,12 @@ export class FamiliesService {
 
   /** Expo push tokens of everyone in the family except the sender. */
   async pushTokensForFamily(familyId: string, exceptUserId: string): Promise<string[]> {
-    const rows = await this.members.findBy({ familyId });
+    const rows = await this.members.find({ where: { familyId }, take: BOUND });
     return rows.filter((m) => m.userId !== exceptUserId).flatMap((m) => m.pushTokens ?? []);
   }
 
   async registerPushToken(userId: string, token: string): Promise<void> {
-    const rows = await this.members.findBy({ userId });
+    const rows = await this.members.find({ where: { userId }, take: BOUND });
     const missing = rows.filter((m) => !(m.pushTokens ?? []).includes(token));
     await Promise.all(missing.map((m) => this.members.update(m.id, { pushTokens: [...(m.pushTokens ?? []), token] })));
   }
@@ -233,7 +237,7 @@ export class FamiliesService {
   private async describe(familyId: string, viewerId: string) {
     const family = await this.families.findOneBy({ id: familyId });
     if (!family) throw new NotFoundError('FAMILY_NOT_FOUND', 'Family not found');
-    const rows = await this.members.find({ where: { familyId }, relations: ['user'] });
+    const rows = await this.members.find({ where: { familyId }, relations: ['user'], take: BOUND });
     const members = rows.map((m) => toMemberView(m, visibleLocationFor(m, viewerId)));
     return { ...family, members };
   }

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { NotFoundError } from '../common/errors/domain-error';
 import type { User } from '../users';
 import { Page, PageRequest, toPage } from '../common/pagination/pagination';
@@ -55,7 +55,8 @@ export class SharingSchedulesService {
     return inputs.map((input) => this.schedules.create({ ...scheduleFields(input), user: { id: userId } }));
   }
 
-  async deleteForSettings(settingsId: string): Promise<void> {
-    await this.schedules.delete({ privacySettings: { id: settingsId } });
+  /** Pass the caller's transaction manager to make the delete part of it. */
+  async deleteForSettings(settingsId: string, manager: EntityManager = this.schedules.manager): Promise<void> {
+    await manager.delete(SharingSchedule, { privacySettings: { id: settingsId } });
   }
 }

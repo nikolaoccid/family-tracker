@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { NotFoundError } from '../common/errors/domain-error';
+import { MAX_PAGE_LIMIT } from '../common/pagination/page-query.dto';
 import { Page, PageRequest, toPage } from '../common/pagination/pagination';
 import { FamiliesService } from '../families';
 import { CreateSafeZoneDto, UpdateSafeZoneDto } from './dto/safe-zone.dto';
@@ -57,12 +58,12 @@ export class SafeZonesService {
 
   /** Active zones of a family that track the given user. */
   async trackedZones(familyId: string, userId: string): Promise<SafeZone[]> {
-    const zones = await this.zones.find({ where: { familyId, isActive: true } });
+    const zones = await this.zones.find({ where: { familyId, isActive: true }, take: MAX_PAGE_LIMIT });
     return zones.filter((zone) => zone.membersToTrack.includes(userId));
   }
 
   findByIds(ids: string[]): Promise<SafeZone[]> {
-    return ids.length ? this.zones.findBy({ id: In(ids) }) : Promise.resolve([]);
+    return ids.length ? this.zones.find({ where: { id: In(ids) }, take: MAX_PAGE_LIMIT }) : Promise.resolve([]);
   }
 
   private async require(id: string): Promise<SafeZone> {

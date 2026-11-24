@@ -16,7 +16,8 @@ import { AccessTokenService } from '../common/security/access-token.service';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import { Public } from '../common/auth/public.decorator';
 import { ForbiddenError, UnauthorizedError } from '../common/errors/domain-error';
-import { PageQueryDto, pageRequest, sendPage } from '../common/pagination/pagination';
+import { pageRequest, sendPage } from '../common/pagination/pagination';
+import { PageQueryDto } from '../common/pagination/page-query.dto';
 import {
   CompleteResetDto,
   CreateUserDto,

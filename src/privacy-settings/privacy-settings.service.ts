@@ -37,7 +37,7 @@ export class PrivacySettingsService {
     Object.assign(settings, fields);
 
     return this.settings.manager.transaction(async (manager) => {
-      if (existing) await this.schedules.deleteForSettings(existing.id);
+      if (existing) await this.schedules.deleteForSettings(existing.id, manager);
       settings.schedules = this.schedules.buildForSettings(userId, schedules);
       return manager.save(settings);
     });
