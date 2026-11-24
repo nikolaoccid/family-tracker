@@ -8,7 +8,8 @@ export class HashService {
   async hashPassword(password: string) {
     return await hash(password, this.saltOrRounds);
   }
-  async isMatch(password: string, passwordHash: string) {
-    return compare(password, passwordHash);
+  async isMatch(password: string, passwordHash: string | null) {
+    // Accounts without a password hash (Google sign-in) can never match.
+    return passwordHash ? compare(password, passwordHash) : false;
   }
 }

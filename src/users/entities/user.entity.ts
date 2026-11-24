@@ -1,5 +1,6 @@
 import { Exclude } from 'class-transformer';
 import {
+  Unique,
   Column,
   CreateDateColumn,
   Entity,
@@ -18,6 +19,7 @@ export enum UserRole {
   StandardUser = 'standard-user',
 }
 
+@Unique('UQ_user_google_subject', ['googleSubject'])
 @Entity()
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -26,9 +28,14 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  /** Null for accounts created through Google sign-in: they have no usable password. */
+  @Column({ type: 'varchar', nullable: true })
   @Exclude({ toPlainOnly: true })
-  passwordHash: string;
+  passwordHash: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  @Exclude({ toPlainOnly: true })
+  googleSubject: string | null;
 
   @Column({ default: 'User' })
   name: string;

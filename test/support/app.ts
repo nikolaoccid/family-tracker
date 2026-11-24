@@ -3,9 +3,11 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
 import { ThrottlerStorage } from '@nestjs/throttler';
+import { UnauthorizedError } from '../../src/common/errors/domain-error';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap/configure-app';
 import { AppConfig } from '../../src/common/config/app-config';
+import { GoogleIdentityGateway } from '../../src/auth/google-identity.gateway';
 import { MailService } from '../../src/mailer';
 import { PaymentsGateway } from '../../src/payments/payments.gateway';
 import { TEST_DB } from './global-setup';
@@ -36,6 +38,15 @@ export const fakeSubscriptions = new Map<
   string,
   { customerId: string; customerEmail: string | null; active: boolean; currentPeriodEnd: Date }
 >();
+
+/** Maps a fake ID token ("good:<subject>:<email>") to an identity; anything else is rejected. */
+export const fakeGoogle = {
+  verify: jest.fn((idToken: string) => {
+    const [kind, subject, email] = idToken.split(':');
+    if (kind !== 'good') return Promise.reject(new UnauthorizedError('GOOGLE_TOKEN_INVALID', 'Invalid Google token'));
+    return Promise.resolve({ subject, email, name: 'Gina Google' });
+  }),
+};
 
 export const fakePayments = {
   retrieveSubscription: jest.fn((id: string) => Promise.resolve(fakeSubscriptions.get(id) ?? null)),
@@ -83,6 +94,8 @@ export async function createTestApp(): Promise<TestApp> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailService)
     .useValue(mail)
+    .overrideProvider(GoogleIdentityGateway)
+    .useValue(fakeGoogle)
     .overrideProvider(PaymentsGateway)
     .useValue(fakePayments)
     .compile();

@@ -78,6 +78,9 @@ export class AppConfig {
   get stripeSecretKey() {
     return this.env.STRIPE_SECRET_KEY;
   }
+  get googleClientIds() {
+    return this.env.GOOGLE_CLIENT_IDS;
+  }
   get stream() {
     return { key: this.env.STREAM_API_KEY, secret: this.env.STREAM_API_SECRET };
   }

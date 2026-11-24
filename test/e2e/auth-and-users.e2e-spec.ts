@@ -90,4 +90,56 @@ describe('accounts', () => {
       await t.http().post('/auth/refresh').expect(401);
     });
   });
+
+  describe('Google sign-in', () => {
+    it('creates an account without a usable password and rejects password login for it', async () => {
+      const email = `${unique('google')}@example.com`;
+      const res = await t
+        .http()
+        .post('/auth/google')
+        .send({ idToken: `good:sub-${email}:${email}` })
+        .expect(201);
+      expect(res.body.token).toEqual(expect.any(String));
+      expect(res.body.user).toMatchObject({ email, name: 'Gina Google', isVerified: true });
+      expect(res.body.user.passwordHash).toBeUndefined();
+      expect(res.body.user.googleSubject).toBeUndefined();
+
+      await t.http().get('/users/me').set('Authorization', `Bearer ${res.body.token}`).expect(200);
+      for (const password of ['', 'google', 'Passw0rd!e2e']) {
+        await t
+          .http()
+          .post('/auth/login/jwt')
+          .send({ email, password: password || 'x' })
+          .expect(401);
+        await t
+          .http()
+          .post('/users')
+          .send({ email, password: password || 'x' })
+          .expect(401);
+      }
+    });
+
+    it('signs the same person in again and links an existing account by verified email', async () => {
+      const a = await register(t, 'linked');
+      const again = await t
+        .http()
+        .post('/auth/google')
+        .send({ idToken: `good:sub-linked:${a.email}` })
+        .expect(201);
+      expect(again.body.user.id).toBe(a.id);
+      const second = await t
+        .http()
+        .post('/auth/google')
+        .send({ idToken: `good:sub-linked:${a.email}` })
+        .expect(201);
+      expect(second.body.user.id).toBe(a.id);
+      await t.http().post('/auth/login/jwt').send({ email: a.email, password: 'Passw0rd!e2e' }).expect(201);
+    });
+
+    it('rejects an invalid token and a malformed body', async () => {
+      const res = await t.http().post('/auth/google').send({ idToken: 'forged' }).expect(401);
+      expect(res.body.code).toBe('GOOGLE_TOKEN_INVALID');
+      await t.http().post('/auth/google').send({}).expect(400);
+    });
+  });
 });

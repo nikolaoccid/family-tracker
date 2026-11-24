@@ -138,6 +138,7 @@ Validated with zod at startup; the process exits with a list of problems if anyt
 | `MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` | yes | | SMTP account (`MAIL_PORT`, default `465`) |
 | `STRIPE_SECRET_KEY` | yes | | Stripe API key |
 | `STREAM_API_KEY`, `STREAM_API_SECRET` | yes | | Stream Chat credentials |
+| `GOOGLE_CLIENT_IDS` | no | disabled | Comma-separated OAuth client ids accepted for `POST /auth/google` |
 | `CORS_ORIGINS` | no | none | Comma-separated browser origins (native apps send no Origin) |
 | `PORT` | no | `3000` | HTTP port |
 | `LOG_LEVEL` | no | `info` | pino level |

@@ -61,6 +61,16 @@ export const envSchema = z
     STRIPE_SECRET_KEY: z.string().min(1),
     STREAM_API_KEY: z.string().min(1),
     STREAM_API_SECRET: z.string().min(1),
+    /** OAuth client ids whose Google ID tokens are accepted. Empty disables Google sign-in. */
+    GOOGLE_CLIENT_IDS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
   })
   .superRefine(requireDatabaseTarget);
 

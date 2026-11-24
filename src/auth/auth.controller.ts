@@ -6,7 +6,7 @@ import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import type { User } from '../users';
 import { AccessTokenService, IssuedToken } from '../common/security/access-token.service';
 import { AuthService } from './auth.service';
-import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto, LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login.response.dto';
 
 interface SessionData {
@@ -49,6 +49,15 @@ export class AuthController {
   @Post('/refresh')
   refresh(@AuthenticatedUser() user: User): IssuedToken {
     return this.tokens.issue(user.id);
+  }
+
+  /** Google sign-in: verifies the ID token server-side; first use creates an account without a password. */
+  @Public()
+  @Throttle(LOGIN_LIMIT)
+  @Post('/google')
+  async google(@Body() dto: GoogleLoginDto): Promise<LoginResponseDto> {
+    const user = await this.auth.authenticateWithGoogle(dto.idToken);
+    return { user, token: this.tokens.sign(user.id) };
   }
 
   @Public()

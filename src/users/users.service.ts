@@ -23,12 +23,36 @@ export class UsersService {
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
-    const user = this.users.create({
+    return this.insert({
       email: dto.email,
       name: dto.name ?? 'User',
       passwordHash: await this.hashService.hashPassword(dto.password),
     });
-    const saved = await this.users.save(user);
+  }
+
+  /**
+   * The account for a verified Google identity. Created without a password on first use; an existing
+   * account with the same email is linked (Google verified the address).
+   */
+  async findOrCreateFromGoogle(identity: { subject: string; email: string; name: string }): Promise<User> {
+    const bySubject = await this.users.findOneBy({ googleSubject: identity.subject });
+    if (bySubject) return bySubject;
+    const byEmail = await this.getByEmail(identity.email);
+    if (byEmail) {
+      await this.users.update(byEmail.id, { googleSubject: identity.subject });
+      return this.requireById(byEmail.id);
+    }
+    return this.insert({
+      email: identity.email,
+      name: identity.name || 'User',
+      passwordHash: null,
+      googleSubject: identity.subject,
+      isVerified: true,
+    });
+  }
+
+  private async insert(fields: Partial<User>): Promise<User> {
+    const saved = await this.users.save(this.users.create(fields));
     await this.privacySettings.createDefaults(saved);
     return saved;
   }
