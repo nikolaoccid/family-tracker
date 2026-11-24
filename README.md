@@ -8,7 +8,7 @@ Backend for a family location app. Members share their position with the people 
 - **Safe zones** (circles on a map) with entry and exit detection, per-person visit history and time-per-day analytics.
 - **Alerts**: zone entry/exit, low battery, emergency and heading-home, with Expo push notifications to the rest of the family.
 - **Families and invites**: roles (admin, member), email invites with signed, expiring links, pending-invite handling.
-- **Accounts**: registration, login, password reset, profile, privacy settings.
+- **Accounts**: registration, login, Google sign-in (verified server-side), token refresh, password reset, profile, account deletion, privacy settings.
 - **Subscriptions and payments**: plan switch, Stripe payment intents behind one wrapped client.
 - **Chat**: issues Stream Chat tokens and keeps the chat user list in sync with the family.
 
@@ -160,10 +160,18 @@ Run migrations before the new version takes traffic. For a database created by t
 ## API
 
 - Swagger UI at `/` when the server runs; the generated spec is committed as [`docs/openapi.json`](docs/openapi.json) (`npm run openapi` regenerates it, CI checks it is current).
-- Every route needs a bearer token except login, registration, password reset and health.
+- Every route needs a bearer token except login, Google sign-in, registration, password reset and health. Tokens last 30 days; `POST /auth/refresh` renews a valid one.
+- Create endpoints for families, safe zones and alerts honour an optional `Idempotency-Key` header (replays within 24 hours return the first response).
 - Errors: `{ "code": "FAMILY_NOT_FOUND", "message": "...", "details": [...], "requestId": "..." }` (plus the legacy `statusCode` and `error`). Send `X-Request-Id` to correlate; it is echoed back and logged.
 - Lists accept `limit` (max 1000) and `cursor`; the next cursor is in the `X-Next-Cursor` header.
 - Probes: `GET /health` (legacy), `/health/live`, `/health/ready` (database; turns 503 as soon as shutdown starts).
+
+## Not included, on purpose
+
+- **OpenTelemetry tracing and metrics:** one process and one database; pino request logs with a request id answer the questions that come up. Add an exporter when there is a second service to trace across.
+- **Transactional outbox:** the only side effects of a write are best-effort push notifications; there is no broker, so there is no dual write to make atomic.
+- **Job queue and retention job:** nothing runs in the background; the idempotency table is purged on write and the location history grows slowly.
+- **Separate database roles and migration lint (squawk):** worth doing for a hosted deployment; the project ships one role.
 
 ## Decisions
 

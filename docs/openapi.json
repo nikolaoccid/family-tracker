@@ -49,6 +49,68 @@
         ]
       }
     },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/google": {
+      "post": {
+        "operationId": "AuthController_google",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/auth/login/jwt": {
       "post": {
         "operationId": "AuthController_loginJwt",
@@ -162,6 +224,23 @@
       }
     },
     "/users/me": {
+      "delete": {
+        "operationId": "UsersController_deleteMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
       "get": {
         "operationId": "UsersController_me",
         "parameters": [],
@@ -578,10 +657,56 @@
         ]
       }
     },
+    "/payments/create-payment-intent": {
+      "post": {
+        "operationId": "PaymentsController_createIntent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentIntentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/family": {
       "post": {
         "operationId": "FamiliesController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Repeats within 24 hours return the first response.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1258,7 +1383,17 @@
     "/alert/emergency": {
       "post": {
         "operationId": "AlertsController_emergency",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Repeats within 24 hours return the first response.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1294,7 +1429,17 @@
     "/alert/heading-home": {
       "post": {
         "operationId": "AlertsController_headingHome",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Repeats within 24 hours return the first response.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1548,7 +1693,17 @@
     "/safe-zone": {
       "post": {
         "operationId": "SafeZonesController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Repeats within 24 hours return the first response.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1792,42 +1947,6 @@
         ],
         "tags": [
           "Chat"
-        ]
-      }
-    },
-    "/payments/create-payment-intent": {
-      "post": {
-        "operationId": "PaymentsController_createIntent",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePaymentIntentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "Payments"
         ]
       }
     },
@@ -2148,6 +2267,18 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "GoogleLoginDto": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "idToken"
         ]
       },
       "SafeZone": {
@@ -2571,7 +2702,12 @@
             "type": "string"
           },
           "passwordHash": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "googleSubject": {
+            "type": "string",
+            "nullable": true
           },
           "name": {
             "type": "string"
@@ -2646,6 +2782,7 @@
           "id",
           "email",
           "passwordHash",
+          "googleSubject",
           "name",
           "userRole",
           "isVerified",
@@ -2929,6 +3066,10 @@
           }
         }
       },
+      "CreatePaymentIntentDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CreateFamilyDto": {
         "type": "object",
         "properties": {
@@ -3187,10 +3328,6 @@
         "required": [
           "isActive"
         ]
-      },
-      "CreatePaymentIntentDto": {
-        "type": "object",
-        "properties": {}
       },
       "SubscribeDto": {
         "type": "object",
