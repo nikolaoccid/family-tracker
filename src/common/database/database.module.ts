@@ -6,7 +6,7 @@ import { buildConnectionOptions } from './typeorm-options';
 export const databaseModule = TypeOrmModule.forRootAsync({
   inject: [AppConfig],
   useFactory: (config: AppConfig) => ({
-    ...buildConnectionOptions(config),
+    ...buildConnectionOptions(config.database),
     autoLoadEntities: true,
   }),
 });

@@ -5,7 +5,7 @@ const flag = z
   .default('false')
   .transform((v) => v === 'true');
 
-const databaseParts = {
+const databaseShape = {
   DATABASE_URL: z.string().url().optional(),
   DATABASE_HOST: z.string().min(1).optional(),
   DATABASE_PORT: z.coerce.number().int().positive().default(5432),
@@ -16,6 +16,23 @@ const databaseParts = {
   DATABASE_POOL_SIZE: z.coerce.number().int().min(1).max(100).default(10),
   DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(0).default(15_000),
 };
+
+function requireDatabaseTarget(
+  env: { DATABASE_URL?: string; DATABASE_HOST?: string; DATABASE_USERNAME?: string; DATABASE_NAME?: string },
+  ctx: z.RefinementCtx,
+): void {
+  const discrete = [env.DATABASE_HOST, env.DATABASE_USERNAME, env.DATABASE_NAME];
+  if (!env.DATABASE_URL && discrete.some((v) => !v)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['DATABASE_URL'],
+      message: 'set DATABASE_URL, or DATABASE_HOST + DATABASE_USERNAME + DATABASE_PASSWORD + DATABASE_NAME',
+    });
+  }
+}
+
+/** Only the database settings: enough for the migration CLI and seed, which need no other secrets. */
+export const databaseEnvSchema = z.object(databaseShape).superRefine(requireDatabaseTarget);
 
 /** Everything the process reads from the environment. No defaults for secrets or URLs. */
 export const envSchema = z
@@ -32,7 +49,7 @@ export const envSchema = z
           .map((o) => o.trim())
           .filter(Boolean),
       ),
-    ...databaseParts,
+    ...databaseShape,
     SESSION_SECRET: z.string().min(16),
     JWT_SECRET: z.string().min(16),
     JWT_MAIL_SECRET: z.string().min(16),
@@ -45,15 +62,8 @@ export const envSchema = z
     STREAM_API_KEY: z.string().min(1),
     STREAM_API_SECRET: z.string().min(1),
   })
-  .superRefine((env, ctx) => {
-    const discrete = [env.DATABASE_HOST, env.DATABASE_USERNAME, env.DATABASE_NAME];
-    if (!env.DATABASE_URL && discrete.some((v) => !v)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['DATABASE_URL'],
-        message: 'set DATABASE_URL, or DATABASE_HOST + DATABASE_USERNAME + DATABASE_PASSWORD + DATABASE_NAME',
-      });
-    }
-  });
+  .superRefine(requireDatabaseTarget);
 
 export type Env = z.infer<typeof envSchema>;
+
+export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;

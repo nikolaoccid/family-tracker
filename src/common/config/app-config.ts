@@ -1,6 +1,45 @@
-import { Env, envSchema } from './env.schema';
+import { z } from 'zod';
+import { DatabaseEnv, Env, databaseEnvSchema, envSchema } from './env.schema';
 
 export class ConfigError extends Error {}
+
+export interface DatabaseConfig {
+  url?: string;
+  host?: string;
+  port: number;
+  username?: string;
+  password?: string;
+  name?: string;
+  ssl: boolean;
+  poolSize: number;
+  statementTimeoutMs: number;
+}
+
+function describe(error: z.ZodError): ConfigError {
+  const lines = error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`);
+  return new ConfigError(`Invalid configuration:\n${lines.join('\n')}`);
+}
+
+function toDatabaseConfig(e: DatabaseEnv): DatabaseConfig {
+  return {
+    url: e.DATABASE_URL,
+    host: e.DATABASE_HOST,
+    port: e.DATABASE_PORT,
+    username: e.DATABASE_USERNAME,
+    password: e.DATABASE_PASSWORD,
+    name: e.DATABASE_NAME,
+    ssl: !e.DATABASE_DISABLE_SSL,
+    poolSize: e.DATABASE_POOL_SIZE,
+    statementTimeoutMs: e.DATABASE_STATEMENT_TIMEOUT_MS,
+  };
+}
+
+/** Database settings alone, for tooling that must not require the rest of the secrets. */
+export function loadDatabaseConfig(source: Record<string, string | undefined>): DatabaseConfig {
+  const parsed = databaseEnvSchema.safeParse(source);
+  if (!parsed.success) throw describe(parsed.error);
+  return toDatabaseConfig(parsed.data);
+}
 
 /** Typed, validated view of the environment. The only place that knows variable names. */
 export class AppConfig {
@@ -8,10 +47,7 @@ export class AppConfig {
 
   static fromEnv(source: Record<string, string | undefined>): AppConfig {
     const parsed = envSchema.safeParse(source);
-    if (!parsed.success) {
-      const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`);
-      throw new ConfigError(`Invalid configuration:\n${lines.join('\n')}`);
-    }
+    if (!parsed.success) throw describe(parsed.error);
     return new AppConfig(parsed.data);
   }
 
@@ -49,18 +85,7 @@ export class AppConfig {
     const e = this.env;
     return { host: e.MAIL_HOST, port: e.MAIL_PORT, user: e.MAIL_USER, pass: e.MAIL_PASS, from: e.MAIL_FROM };
   }
-  get database() {
-    const e = this.env;
-    return {
-      url: e.DATABASE_URL,
-      host: e.DATABASE_HOST,
-      port: e.DATABASE_PORT,
-      username: e.DATABASE_USERNAME,
-      password: e.DATABASE_PASSWORD,
-      name: e.DATABASE_NAME,
-      ssl: !e.DATABASE_DISABLE_SSL,
-      poolSize: e.DATABASE_POOL_SIZE,
-      statementTimeoutMs: e.DATABASE_STATEMENT_TIMEOUT_MS,
-    };
+  get database(): DatabaseConfig {
+    return toDatabaseConfig(this.env);
   }
 }

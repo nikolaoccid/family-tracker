@@ -1,10 +1,9 @@
 import { DataSourceOptions } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
-import { AppConfig } from '../config/app-config';
+import { DatabaseConfig } from '../config/app-config';
 
 /** Connection settings shared by the running app and the migration CLI. */
-export function buildConnectionOptions(config: AppConfig): DataSourceOptions {
-  const db = config.database;
+export function buildConnectionOptions(db: DatabaseConfig): DataSourceOptions {
   const base = {
     type: 'postgres' as const,
     namingStrategy: new SnakeNamingStrategy(),

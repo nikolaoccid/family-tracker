@@ -29,7 +29,8 @@ export function backoffDelay(attempt: number, baseMs = 200, random = Math.random
 
 /**
  * The only outbound HTTP door. Typed clients (push, payments) are built on it:
- * every call has a timeout, idempotent calls retry on network errors and 5xx.
+ * every call has a timeout, idempotent calls retry on network errors and 5xx. HTTP error statuses are
+ * returned to the caller; only transport failures (timeout, refused, reset) become an UnavailableError.
  */
 @Injectable()
 export class HttpClient {
