@@ -63,3 +63,4 @@ envs/.env.*
 
 # local embedded Postgres data
 .pgdata/
+/coverage-e2e

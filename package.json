@@ -1,10 +1,13 @@
 {
-  "name": "family-tracker",
+  "name": "family-tracker-api",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "Family location sharing API: live locations, safe zones with analytics, privacy schedules, alerts and chat tokens.",
+  "author": "Nikola Occidentale",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\"",
@@ -28,7 +31,10 @@
     "db:down": "node scripts/db.mjs down",
     "db:reset": "node scripts/db.mjs reset",
     "seed": "ts-node src/database/seed/run.ts",
-    "seed:reset": "ts-node src/database/seed/run.ts --reset"
+    "seed:reset": "ts-node src/database/seed/run.ts --reset",
+    "deps:check": "depcruise src --config .dependency-cruiser.cjs",
+    "openapi": "nest build && node dist/bootstrap/generate-openapi.js docs/openapi.json",
+    "test:e2e:cov": "jest --config ./test/jest-e2e.json --runInBand --coverage"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.0.2",
