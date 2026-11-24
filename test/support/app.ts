@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap/configure-app';
 import { AppConfig } from '../../src/common/config/app-config';
@@ -62,10 +63,18 @@ function setTestEnvironment(): void {
   });
 }
 
+/** Clears the in-memory rate-limit counters so a suite can register many users. */
+function clearRateLimits(app: INestApplication): void {
+  const store = app.get(ThrottlerStorage);
+  store.storage.clear();
+  store.hitExpirations.clear();
+}
+
 export interface TestApp {
   app: INestApplication;
   mail: FakeMail;
   http: () => ReturnType<typeof request>;
+  resetRateLimits: () => void;
 }
 
 export async function createTestApp(): Promise<TestApp> {
@@ -80,7 +89,7 @@ export async function createTestApp(): Promise<TestApp> {
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app, app.get(AppConfig));
   await app.init();
-  return { app, mail, http: () => request(app.getHttpServer()) };
+  return { app, mail, http: () => request(app.getHttpServer()), resetRateLimits: () => clearRateLimits(app) };
 }
 
 let counter = 0;
@@ -94,6 +103,7 @@ export interface Account {
 }
 
 export async function register(t: TestApp, label: string): Promise<Account> {
+  t.resetRateLimits();
   const email = `${unique(label)}@example.com`;
   const res = await t.http().post('/users').send({ email, password: 'Passw0rd!e2e', name: label }).expect(201);
   const token = res.body.token as string;

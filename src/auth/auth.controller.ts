@@ -2,7 +2,9 @@ import { Body, ClassSerializerInterceptor, Controller, Post, Session, UseInterce
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/auth/public.decorator';
-import { AccessTokenService } from '../common/security/access-token.service';
+import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
+import type { User } from '../users';
+import { AccessTokenService, IssuedToken } from '../common/security/access-token.service';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login.response.dto';
@@ -37,6 +39,16 @@ export class AuthController {
   logout(@Session() session: SessionData) {
     session.userId = undefined;
     return {};
+  }
+
+  /**
+   * Trades a valid bearer token for a fresh 30-day one. Works for tokens issued before expiry
+   * existed. An expired token cannot be refreshed: the user logs in again.
+   */
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Post('/refresh')
+  refresh(@AuthenticatedUser() user: User): IssuedToken {
+    return this.tokens.issue(user.id);
   }
 
   @Public()

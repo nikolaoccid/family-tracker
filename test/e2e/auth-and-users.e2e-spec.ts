@@ -1,3 +1,4 @@
+import * as jwt from 'jsonwebtoken';
 import { createTestApp, register, TestApp, unique } from '../support/app';
 
 describe('accounts', () => {
@@ -59,5 +60,34 @@ describe('accounts', () => {
   it('keeps the user list to admins', async () => {
     const a = await register(t, 'notadmin');
     await t.http().get('/users').set(a.auth).expect(403);
+  });
+
+  describe('token lifetime and refresh', () => {
+    const mailSecret = () => process.env.JWT_SECRET as string;
+
+    it('issues expiring tokens at login and refreshes them', async () => {
+      const a = await register(t, 'refresh');
+      const res = await t.http().post('/auth/refresh').set(a.auth).expect(201);
+      expect(res.body.token).toEqual(expect.any(String));
+      expect(new Date(res.body.expiresAt).getTime()).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+      await t.http().get('/users/me').set('Authorization', `Bearer ${res.body.token}`).expect(200);
+    });
+
+    it('keeps tokens issued without an expiry working, and lets them be refreshed', async () => {
+      const a = await register(t, 'legacy');
+      const legacy = jwt.sign({ userId: a.id }, mailSecret());
+      await t.http().get('/users/me').set('Authorization', `Bearer ${legacy}`).expect(200);
+      const res = await t.http().post('/auth/refresh').set('Authorization', `Bearer ${legacy}`).expect(201);
+      expect(jwt.decode(res.body.token)).toHaveProperty('exp');
+    });
+
+    it('rejects an expired token and refuses to refresh it', async () => {
+      const a = await register(t, 'expired');
+      const expired = jwt.sign({ userId: a.id }, mailSecret(), { expiresIn: -60 });
+      const res = await t.http().get('/users/me').set('Authorization', `Bearer ${expired}`).expect(401);
+      expect(res.body.code).toBe('TOKEN_INVALID');
+      await t.http().post('/auth/refresh').set('Authorization', `Bearer ${expired}`).expect(401);
+      await t.http().post('/auth/refresh').expect(401);
+    });
   });
 });
