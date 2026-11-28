@@ -121,6 +121,7 @@ npm run check               # everything CI runs, in order
 npm test                    # unit tests: domain rules, config, errors, http client, tokens, guard
 npm run test:cov            # with coverage
 npm run test:e2e            # supertest against real PostgreSQL (starts and stops the embedded server)
+npm run test:e2e:cov        # the same with a coverage gate (80% lines, 72% functions)
 scripts/smoke.sh            # boots the built app on a seeded database and walks the main flows over HTTP
 ```
 
@@ -177,6 +178,8 @@ Run migrations before the new version takes traffic.
 - **Separate database roles and migration lint (squawk):** worth doing for a hosted deployment; the project ships one role.
 
 ## Known limitations
+
+A location report is not atomic: the history point, the member's last position and the zone alerts are separate writes. A failure in between leaves the last position one report behind, which the next report corrects. Creating and deleting a family are transactions, because a family without its admin could not be managed.
 
 `npm audit --omit=dev` reports moderate findings only, all inside the MJML template toolchain pulled in by `@nestjs-modules/mailer`. The only suggested fix is a downgrade to an older major. They sit on the e-mail template build path, which renders our own templates and never user-supplied markup. CI fails on any high or critical finding.
 

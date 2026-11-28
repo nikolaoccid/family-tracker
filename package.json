@@ -20,7 +20,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
-    "test:e2e:cov": "jest --config ./test/jest-e2e.json --runInBand --coverage",
+    "test:e2e:cov": "jest --config ./test/jest-e2e.json --runInBand --coverage && node scripts/check-coverage.mjs",
     "db:up": "node scripts/db.mjs up",
     "db:down": "node scripts/db.mjs down",
     "db:reset": "node scripts/db.mjs reset",

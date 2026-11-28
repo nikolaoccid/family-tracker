@@ -21,5 +21,6 @@
     "!src/**/dto/**",
     "!src/**/entities/**"
   ],
-  "coverageDirectory": "<rootDir>/coverage-e2e"
+  "coverageDirectory": "<rootDir>/coverage-e2e",
+  "coverageReporters": ["text-summary", "json-summary"]
 }

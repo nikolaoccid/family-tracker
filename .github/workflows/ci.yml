@@ -29,7 +29,7 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: End-to-end tests on a real Postgres
-        run: npm run test:e2e
+        run: npm run test:e2e:cov
       - name: Build
         run: npm run build
       - name: Smoke test the production build
