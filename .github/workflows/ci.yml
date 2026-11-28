@@ -22,12 +22,16 @@ jobs:
         run: npm run lint
       - name: Architecture rules
         run: npm run deps:check
-      - name: Unit tests with coverage
-        run: npm run test:cov
+      - name: Duplication (under 1 percent)
+        run: npm run dupes
+      - name: Unit tests
+        run: npm test
       - name: End-to-end tests on a real Postgres
         run: npm run test:e2e
       - name: Build
         run: npm run build
+      - name: Smoke test the production build
+        run: npm run smoke
       - name: OpenAPI spec is up to date
         run: |
           npm run openapi

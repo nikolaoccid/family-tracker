@@ -53,6 +53,7 @@ export default tseslint.config(
       // Best Practices
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-console': 'error',
+      'no-restricted-exports': ['error', { restrictDefaultExports: { direct: true, named: true, defaultFrom: true, namedFrom: true, namespaceFrom: true } }],
       // Configuration is read in one place: src/common/config.
       'no-restricted-properties': [
         'error',
@@ -73,5 +74,9 @@ export default tseslint.config(
   {
     files: ['src/common/config/**', 'src/database/data-source.ts', 'src/database/seed/**', 'scripts/**', 'test/**'],
     rules: { 'no-restricted-properties': 'off' },
+  },
+  {
+    files: ['src/database/data-source.ts', 'test/support/global-*.ts'],
+    rules: { 'no-restricted-exports': 'off' },
   },
 );
