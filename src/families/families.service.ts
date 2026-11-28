@@ -37,8 +37,12 @@ export class FamiliesService {
   }
 
   async createFamily(dto: CreateFamilyDto, userId: string) {
-    const family = await this.families.save(this.families.create({ ...dto, ownerId: userId }));
-    await this.members.save(this.members.create({ familyId: family.id, userId, role: 'admin', isSharing: true }));
+    // A family without its admin member could never be managed, so both rows are written or neither.
+    const family = await this.families.manager.transaction(async (manager) => {
+      const created = await manager.save(this.families.create({ ...dto, ownerId: userId }));
+      await manager.save(this.members.create({ familyId: created.id, userId, role: 'admin', isSharing: true }));
+      return created;
+    });
     family.members = await this.members.find({ where: { familyId: family.id }, take: BOUND });
     return family;
   }
@@ -51,8 +55,10 @@ export class FamiliesService {
 
   async deleteFamily(familyId: string, actorId: string) {
     await this.assertCanManage(familyId, actorId);
-    await this.members.delete({ familyId });
-    return this.families.delete(familyId);
+    return this.families.manager.transaction(async (manager) => {
+      await manager.delete(FamilyMember, { familyId });
+      return manager.delete(Family, familyId);
+    });
   }
 
   // ---- members ------------------------------------------------------------

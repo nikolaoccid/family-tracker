@@ -1,4 +1,5 @@
 import * as jwt from 'jsonwebtoken';
+import { DataSource, EntityManager } from 'typeorm';
 import { Account, createTestApp, register, TestApp } from '../support/app';
 
 const inviteToken = (email: string, familyId: string) =>
@@ -114,6 +115,29 @@ describe('families and invites', () => {
       .send({ role: 'admin' })
       .expect(200);
     await t.http().delete(`/family/${familyId}/members/${member.id}`).set(member.auth).expect(200);
+  });
+
+  it('creates a family and its admin together or not at all', async () => {
+    const user = await register(t, 'atomic');
+    const families = () =>
+      t.app.get(DataSource).query('SELECT count(*)::int AS n FROM families WHERE owner_id = $1', [user.id]);
+    const save = EntityManager.prototype.save;
+    let calls = 0;
+    const spy = jest.spyOn(EntityManager.prototype, 'save').mockImplementation(function (
+      this: EntityManager,
+      ...args: unknown[]
+    ) {
+      if (++calls === 2) return Promise.reject(new Error('second write fails'));
+      return (save as (...a: unknown[]) => Promise<unknown>).apply(this, args);
+    });
+    try {
+      await t.http().post('/family').set(user.auth).send({ name: 'Doomed' }).expect(500);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await families()).toEqual([{ n: 0 }]);
+    await t.http().post('/family').set(user.auth).send({ name: 'Fine' }).expect(201);
+    expect(await families()).toEqual([{ n: 1 }]);
   });
 
   it('only lets an admin delete the family', async () => {
