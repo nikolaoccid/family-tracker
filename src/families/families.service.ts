@@ -3,39 +3,20 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ForbiddenError, NotFoundError } from '../common/errors/domain-error';
 import { MAX_PAGE_LIMIT } from '../common/pagination/page-query.dto';
-import { MailService, MailTokenService } from '../mailer';
-import { UsersService } from '../users';
+import { MailService } from '../mailer';
 import { CreateFamilyDto, UpdateFamilyDto } from './dto/family.dto';
-import { inviteIsFor } from './domain/invite';
-import { toMemberView, visibleLocationFor } from './domain/member-view';
+import {
+  type MemberLocationUpdate,
+  toMemberView,
+  visibleLocationFor,
+  withoutPrivateFields,
+} from './domain/member-view';
 import { canManageMembers, canRemoveMember } from './domain/roles';
 import { Family } from './entities/family.entity';
 import { FamilyMember, MemberRole } from './entities/family-member.entity';
 
-/** Other members must not receive each other's push tokens or billing identifiers. */
-function withoutPrivateFields({ pushTokens: _tokens, user, ...member }: FamilyMember) {
-  if (!user) return { ...member, user };
-  const {
-    passwordHash: _p,
-    stripeCustomerId: _c,
-    stripeSubscriptionId: _s,
-    subscriptionValidUntil: _v,
-    ...publicUser
-  } = user;
-  return { ...member, user: publicUser };
-}
-
 /** A family or a user's memberships are small by nature; the bound only guards against runaway data. */
 const BOUND = MAX_PAGE_LIMIT;
-
-export interface MemberLocationUpdate {
-  latitude: number;
-  longitude: number;
-  timestamp: Date;
-  accuracy?: number;
-  speed?: number;
-  heading?: number;
-}
 
 @Injectable()
 export class FamiliesService {
@@ -43,8 +24,6 @@ export class FamiliesService {
     @InjectRepository(Family) private readonly families: Repository<Family>,
     @InjectRepository(FamilyMember) private readonly members: Repository<FamilyMember>,
     private readonly mail: MailService,
-    private readonly mailTokens: MailTokenService,
-    private readonly users: UsersService,
   ) {}
 
   // ---- family -------------------------------------------------------------
@@ -104,38 +83,6 @@ export class FamiliesService {
 
   toggleLocationSharing(familyId: string, userId: string, isSharing: boolean) {
     return this.members.update({ familyId, userId }, { isSharing });
-  }
-
-  // ---- invites ------------------------------------------------------------
-
-  async verifyInvite(inviteToken: string) {
-    const claims = this.readInvite(inviteToken);
-    const family = await this.families.findOneBy({ id: claims.familyId });
-    if (!family) throw new NotFoundError('INVITE_INVALID', 'Invalid invite token');
-    return {
-      familyId: family.id,
-      familyName: family.name,
-      inviteeMail: claims.userId,
-      expiresAt: claims.expiresAt,
-    };
-  }
-
-  async acceptInvite(inviteToken: string, userId: string) {
-    const claims = this.readInvite(inviteToken);
-    const user = await this.users.requireById(userId);
-    if (!inviteIsFor(claims.userId, user.email)) {
-      throw new ForbiddenError('INVITE_FOR_OTHER_USER', 'This invitation was sent to a different email address');
-    }
-    const invite = await this.members.findOneBy({ familyId: claims.familyId, invitedEmail: claims.userId });
-    if (!invite) throw new NotFoundError('INVITE_INVALID', 'Invalid invite token');
-    return this.members.update(invite.id, { userId, invitedEmail: null });
-  }
-
-  async rejectInvite(inviteToken: string) {
-    const claims = this.readInvite(inviteToken);
-    const invite = await this.members.findOneBy({ familyId: claims.familyId, invitedEmail: claims.userId });
-    if (!invite) throw new NotFoundError('INVITE_INVALID', 'Invalid invite token');
-    return this.members.delete(invite.id);
   }
 
   // ---- queries for other modules -----------------------------------------
@@ -213,14 +160,6 @@ export class FamiliesService {
   }
 
   // ---- internals ----------------------------------------------------------
-
-  private readInvite(token: string) {
-    try {
-      return this.mailTokens.verifyFamilyInvite(token);
-    } catch {
-      throw new NotFoundError('INVITE_INVALID', 'Invalid invite token');
-    }
-  }
 
   private async requireMembership(familyId: string, userId: string): Promise<FamilyMember> {
     const membership = await this.members.findOneBy({ familyId, userId });

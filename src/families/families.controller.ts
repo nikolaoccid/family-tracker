@@ -6,12 +6,16 @@ import type { User } from '../users';
 import { CreateFamilyDto, FamilyInviteDto, UpdateFamilyDto } from './dto/family.dto';
 import { AddFamilyMemberDto, ToggleLocationSharingDto, UpdateFamilyMemberRoleDto } from './dto/family-member.dto';
 import { FamiliesService } from './families.service';
+import { FamilyInvitesService } from './family-invites.service';
 
 @Controller('family')
 @ApiTags('Families')
 @ApiBearerAuth()
 export class FamiliesController {
-  constructor(private readonly families: FamiliesService) {}
+  constructor(
+    private readonly families: FamiliesService,
+    private readonly invites: FamilyInvitesService,
+  ) {}
 
   @Idempotent()
   @Post()
@@ -21,17 +25,17 @@ export class FamiliesController {
 
   @Post('verify')
   verifyInvite(@Body() dto: FamilyInviteDto) {
-    return this.families.verifyInvite(dto.inviteToken);
+    return this.invites.verifyInvite(dto.inviteToken);
   }
 
   @Post('accept')
   acceptInvite(@AuthenticatedUser() user: User, @Body() dto: FamilyInviteDto) {
-    return this.families.acceptInvite(dto.inviteToken, user.id);
+    return this.invites.acceptInvite(dto.inviteToken, user.id);
   }
 
   @Post('reject')
   rejectInvite(@Body() dto: FamilyInviteDto) {
-    return this.families.rejectInvite(dto.inviteToken);
+    return this.invites.rejectInvite(dto.inviteToken);
   }
 
   @Get(':familyId')

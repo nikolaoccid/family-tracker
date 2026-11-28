@@ -77,3 +77,25 @@ export function visibleLocationFor(member: FamilyMember, viewerId: string | unde
   const location = member.latestLocation ?? null;
   return location && viewerId && location.whoCanSeeLocation?.includes(viewerId) ? location : null;
 }
+
+export interface MemberLocationUpdate {
+  latitude: number;
+  longitude: number;
+  timestamp: Date;
+  accuracy?: number;
+  speed?: number;
+  heading?: number;
+}
+
+/** Other members must not receive each other's push tokens or billing identifiers. */
+export function withoutPrivateFields({ pushTokens: _tokens, user, ...member }: FamilyMember) {
+  if (!user) return { ...member, user };
+  const {
+    passwordHash: _p,
+    stripeCustomerId: _c,
+    stripeSubscriptionId: _s,
+    subscriptionValidUntil: _v,
+    ...publicUser
+  } = user;
+  return { ...member, user: publicUser };
+}
