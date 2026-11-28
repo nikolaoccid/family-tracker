@@ -1,7 +1,8 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, TypeOrmHealthIndicator } from '@nestjs/terminus';
 import { Public } from '../common/auth/public.decorator';
+import { HealthResultDto } from './dto/health-result.dto';
 import { Readiness } from './readiness';
 
 @Controller('health')
@@ -21,11 +22,14 @@ export class HealthController {
   }
 
   @Get('live')
+  @ApiOkResponse({ type: HealthResultDto })
   live() {
     return this.health.check([]);
   }
 
   @Get('ready')
+  @ApiOkResponse({ type: HealthResultDto })
+  @ApiServiceUnavailableResponse({ type: HealthResultDto })
   @HealthCheck()
   ready() {
     if (this.readiness.isShuttingDown) throw new ServiceUnavailableException('Shutting down');

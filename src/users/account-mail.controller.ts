@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { MailService } from '../mailer';
 import { SendConfirmationDto } from './dto/user.dto';
@@ -14,8 +14,9 @@ export class AccountMailController {
 
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('send')
-  async sendConfirmation(@Body() dto: SendConfirmationDto) {
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async sendConfirmation(@Body() dto: SendConfirmationDto): Promise<void> {
     const user = await this.users.requireById(dto.userId);
-    return this.mail.sendConfirmAccountEmail(user.id, user.email);
+    await this.mail.sendConfirmAccountEmail(user.id, user.email);
   }
 }

@@ -1,5 +1,6 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ZoneVisitViewDto } from './dto/zone-visit-view.dto';
 import type { Response } from 'express';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import { pageRequest, sendPage } from '../common/pagination/pagination';
@@ -25,6 +26,7 @@ export class ZoneAnalyticsController {
   }
 
   @Get('/user/:userId/visits')
+  @ApiOkResponse({ type: ZoneVisitViewDto, isArray: true })
   async visits(
     @AuthenticatedUser() viewer: User,
     @Param('userId', ParseUUIDPipe) userId: string,

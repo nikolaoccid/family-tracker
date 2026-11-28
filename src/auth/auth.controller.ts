@@ -1,9 +1,10 @@
 import { Body, ClassSerializerInterceptor, Controller, Post, Session, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/auth/public.decorator';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import type { User } from '../users';
+import { IssuedTokenDto } from './dto/issued-token.dto';
 import { AccessTokenService, IssuedToken } from '../common/security/access-token.service';
 import { AuthService } from './auth.service';
 import { GoogleLoginDto, LoginDto } from './dto/login.dto';
@@ -47,6 +48,7 @@ export class AuthController {
    */
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Post('/refresh')
+  @ApiCreatedResponse({ type: IssuedTokenDto })
   refresh(@AuthenticatedUser() user: User): IssuedToken {
     return this.tokens.issue(user.id);
   }

@@ -79,7 +79,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/IssuedTokenDto"
                 }
               }
             }
@@ -534,15 +534,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -887,7 +880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PaymentIntentDto"
                 }
               }
             }
@@ -1464,7 +1457,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/FamilyMember"
                   }
                 }
               }
@@ -1547,7 +1540,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/LocationHistory"
                   }
                 }
               }
@@ -1630,7 +1623,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/LocationHistory"
                   }
                 }
               }
@@ -2358,7 +2351,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/ZoneVisitViewDto"
                   }
                 }
               }
@@ -2632,7 +2625,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/HealthResultDto"
                 }
               }
             }
@@ -2660,157 +2653,163 @@
         "responses": {
           "200": {
             "description": "The Health Check is successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "ok"
+                },
+                "info": {
+                  "type": "object",
+                  "example": {
+                    "database": {
+                      "status": "up"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "nullable": true
+                },
+                "error": {
+                  "type": "object",
+                  "example": {},
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "nullable": true
+                },
+                "details": {
+                  "type": "object",
+                  "example": {
+                    "database": {
+                      "status": "up"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "ok"
-                    },
-                    "info": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up"
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
-                    "error": {
-                      "type": "object",
-                      "example": {},
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
-                    "details": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up"
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      }
-                    }
-                  }
+                  "$ref": "#/components/schemas/HealthResultDto"
                 }
               }
             }
           },
           "503": {
             "description": "The Health Check is not successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "error"
+                },
+                "info": {
+                  "type": "object",
+                  "example": {
+                    "database": {
+                      "status": "up"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "nullable": true
+                },
+                "error": {
+                  "type": "object",
+                  "example": {
+                    "redis": {
+                      "status": "down",
+                      "message": "Could not connect"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "nullable": true
+                },
+                "details": {
+                  "type": "object",
+                  "example": {
+                    "database": {
+                      "status": "up"
+                    },
+                    "redis": {
+                      "status": "down",
+                      "message": "Could not connect"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "error"
-                    },
-                    "info": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up"
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
-                    "error": {
-                      "type": "object",
-                      "example": {
-                        "redis": {
-                          "status": "down",
-                          "message": "Could not connect"
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
-                    "details": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up"
-                        },
-                        "redis": {
-                          "status": "down",
-                          "message": "Could not connect"
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      }
-                    }
-                  }
+                  "$ref": "#/components/schemas/HealthResultDto"
                 }
               }
             }
@@ -2863,6 +2862,21 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "IssuedTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt"
         ]
       },
       "GoogleLoginDto": {
@@ -3159,11 +3173,11 @@
             "nullable": true
           },
           "role": {
-            "type": "string",
             "enum": [
               "admin",
               "member"
-            ]
+            ],
+            "type": "string"
           },
           "isSharing": {
             "type": "boolean"
@@ -3774,6 +3788,22 @@
         "type": "object",
         "properties": {}
       },
+      "PaymentIntentDto": {
+        "type": "object",
+        "properties": {
+          "clientSecret": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientSecret",
+          "customerId"
+        ]
+      },
       "CreateFamilyDto": {
         "type": "object",
         "properties": {
@@ -4062,6 +4092,35 @@
           "isActive"
         ]
       },
+      "ZoneVisitViewDto": {
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "string"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "entryTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "exitTime": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "zoneId",
+          "zoneName",
+          "entryTime"
+        ]
+      },
       "SubscribeDto": {
         "type": "object",
         "properties": {
@@ -4071,6 +4130,46 @@
         },
         "required": [
           "planId"
+        ]
+      },
+      "HealthResultDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "error",
+              "ok",
+              "shutting_down"
+            ],
+            "type": "string"
+          },
+          "info": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "nullable": true
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "status",
+          "details"
         ]
       },
       "ErrorResponse": {
@@ -4245,11 +4344,11 @@
             "nullable": true
           },
           "role": {
-            "type": "string",
             "enum": [
               "admin",
               "member"
-            ]
+            ],
+            "type": "string"
           },
           "isSharing": {
             "type": "boolean"

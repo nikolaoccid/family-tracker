@@ -1,8 +1,9 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsString, Length, Max, Min } from 'class-validator';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import type { User } from '../users';
+import { PaymentIntentDto } from './dto/payment-intent.dto';
 import { PaymentsGateway, PaymentIntentResult } from './payments.gateway';
 
 const MAX_AMOUNT_MINOR_UNITS = 99_999_999;
@@ -20,6 +21,7 @@ export class PaymentsController {
   constructor(private readonly payments: PaymentsGateway) {}
 
   @Post('create-payment-intent')
+  @ApiCreatedResponse({ type: PaymentIntentDto })
   createIntent(@AuthenticatedUser() user: User, @Body() dto: CreatePaymentIntentDto): Promise<PaymentIntentResult> {
     return this.payments.createPaymentIntent({
       amount: dto.amount,

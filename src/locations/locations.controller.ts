@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { FamilyMember } from '../families';
+import { LocationHistory } from './entities/location-history.entity';
 import type { Response } from 'express';
 import { AuthenticatedUser } from '../common/auth/authenticated-user.decorator';
 import { pageRequest, sendPage } from '../common/pagination/pagination';
@@ -20,12 +22,14 @@ export class LocationsController {
   }
 
   @Get('/family/:familyId/locations')
+  @ApiOkResponse({ type: FamilyMember, isArray: true })
   familyLocations(@AuthenticatedUser() user: User, @Param('familyId', ParseUUIDPipe) familyId: string) {
     return this.locations.familyLocations(familyId, user);
   }
 
   /** Both paths exist for existing app builds. */
   @Get(['/location/history/:userId', '/user/:userId/location-history'])
+  @ApiOkResponse({ type: LocationHistory, isArray: true })
   async history(
     @AuthenticatedUser() viewer: User,
     @Param('userId', ParseUUIDPipe) userId: string,

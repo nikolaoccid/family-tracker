@@ -18,6 +18,12 @@ describe('accounts', () => {
     expect(me.body.passwordHash).toBeUndefined();
   });
 
+  it('sends the confirmation mail and answers with no body', async () => {
+    const a = await register(t, 'confirm');
+    const sent = await t.http().post('/mail/send').set(a.auth).send({ userId: a.id }).expect(204);
+    expect(sent.text).toBe('');
+  });
+
   it('refuses a wrong password with the same message as an unknown user', async () => {
     const a = await register(t, 'wrongpw');
     const wrong = await t.http().post('/auth/login/jwt').send({ email: a.email, password: 'nope' }).expect(401);
