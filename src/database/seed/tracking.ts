@@ -9,7 +9,7 @@ import type { People } from './people';
 const CHUNK = 500;
 
 async function insertChunked<T extends object>(em: EntityManager, target: new () => T, rows: T[]): Promise<void> {
-  for (let i = 0; i < rows.length; i += CHUNK) await em.insert(target, rows.slice(i, i + CHUNK) as never);
+  for (let i = 0; i < rows.length; i += CHUNK) await em.insert(target, rows.slice(i, i + CHUNK));
 }
 
 export async function createTracking(em: EntityManager, people: People, now: Date): Promise<void> {

@@ -48,7 +48,7 @@ export class MailTokenService {
     try {
       const payload = jwt.verify(token, this.config.jwtMailSecret);
       if (typeof payload === 'string') throw new Error('bad payload');
-      return payload as Record<string, string | number | undefined>;
+      return payload;
     } catch {
       throw new UnauthorizedError('TOKEN_INVALID', 'Invalid or expired token');
     }

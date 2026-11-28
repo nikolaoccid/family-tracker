@@ -17,7 +17,7 @@ export function decodeCursor(cursor: string | undefined): CursorPart[] | undefin
   try {
     const parts: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
     if (Array.isArray(parts) && parts.every((p) => typeof p === 'string' || typeof p === 'number')) {
-      return parts as CursorPart[];
+      return parts;
     }
   } catch {
     // fall through

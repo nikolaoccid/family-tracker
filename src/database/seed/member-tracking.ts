@@ -52,7 +52,7 @@ export function trackMember(
   const user = people.users.get(key) as User;
   const spec = people.specs.get(key)!;
   const prefs = people.settings.get(key)!;
-  const windows: ScheduleWindow[] = (prefs.schedules ?? []) as ScheduleWindow[];
+  const windows: ScheduleWindow[] = prefs.schedules ?? [];
   const peerIds = ids.filter((id) => id !== user.id);
   const points = trackFor(fam, key, spec.routine, now);
 
