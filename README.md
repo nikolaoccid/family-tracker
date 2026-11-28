@@ -176,6 +176,10 @@ Run migrations before the new version takes traffic.
 - **Job queue and retention job:** nothing runs in the background; the idempotency table is purged on write and the location history grows slowly.
 - **Separate database roles and migration lint (squawk):** worth doing for a hosted deployment; the project ships one role.
 
+## Known limitations
+
+`npm audit --omit=dev` reports moderate findings only, all inside the MJML template toolchain pulled in by `@nestjs-modules/mailer`. The only suggested fix is a downgrade to an older major. They sit on the e-mail template build path, which renders our own templates and never user-supplied markup. CI fails on any high or critical finding.
+
 ## Screenshots
 
 Mobile screenshots live in the app repository. Placeholders: `docs/screenshots/map.png`, `docs/screenshots/zones.png`, `docs/screenshots/alerts.png`.
