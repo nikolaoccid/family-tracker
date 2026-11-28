@@ -18,6 +18,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -37,6 +47,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -60,6 +80,16 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -99,6 +129,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -132,6 +172,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -184,6 +234,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -211,6 +271,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -230,6 +300,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -251,6 +331,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -283,6 +373,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -312,6 +412,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -341,6 +451,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -374,6 +494,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -413,6 +543,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -431,6 +571,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PrivacySettings"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -463,6 +613,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -491,6 +651,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SharingSchedule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -541,6 +711,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -573,6 +753,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SharingSchedule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -619,6 +809,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -645,6 +845,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -678,6 +888,16 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -727,6 +947,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -756,6 +986,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -785,6 +1025,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -814,6 +1064,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -842,6 +1102,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -878,6 +1148,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -904,6 +1184,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -942,6 +1232,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -978,6 +1278,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1024,6 +1334,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1062,6 +1382,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1091,6 +1421,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1126,6 +1466,16 @@
                   "items": {
                     "type": "object"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1202,6 +1552,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1275,6 +1635,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1308,6 +1678,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1368,6 +1748,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1411,6 +1801,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1460,6 +1860,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1488,6 +1898,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1517,6 +1937,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1574,6 +2004,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1606,6 +2046,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SafeZone"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1652,6 +2102,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1678,6 +2138,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1724,6 +2194,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1762,6 +2242,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1806,6 +2296,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1863,6 +2363,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1915,6 +2425,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1934,6 +2454,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1953,6 +2483,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1972,6 +2512,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1999,6 +2549,16 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2016,6 +2576,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2035,6 +2605,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2053,6 +2633,16 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2224,6 +2814,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2312,7 +2912,10 @@
             "type": "string"
           },
           "family": {
-            "$ref": "#/components/schemas/Family"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Family, with the fields the endpoint loads"
           },
           "familyId": {
             "type": "string"
@@ -2328,7 +2931,6 @@
           "membersToTrack",
           "isActive",
           "createdAt",
-          "family",
           "familyId"
         ]
       },
@@ -2349,13 +2951,19 @@
             "type": "string"
           },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           },
           "userId": {
             "type": "string"
           },
           "family": {
-            "$ref": "#/components/schemas/Family"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Family, with the fields the endpoint loads"
           },
           "familyId": {
             "type": "string"
@@ -2364,26 +2972,33 @@
             "type": "string"
           },
           "latitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "longitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "accuracy": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "speed": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "locationTimestamp": {
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "batteryLevel": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "timestamp": {
             "format": "date-time",
@@ -2393,9 +3008,7 @@
         "required": [
           "id",
           "type",
-          "user",
           "userId",
-          "family",
           "familyId",
           "message",
           "timestamp"
@@ -2411,7 +3024,10 @@
             "type": "string"
           },
           "owner": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           },
           "ownerId": {
             "type": "string"
@@ -2423,31 +3039,36 @@
           "members": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FamilyMember"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "FamilyMember, with the fields the endpoint loads"
             }
           },
           "safeZones": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SafeZone"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "SafeZone, with the fields the endpoint loads"
             }
           },
           "alerts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Alert"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "Alert, with the fields the endpoint loads"
             }
           }
         },
         "required": [
           "id",
           "name",
-          "owner",
           "ownerId",
-          "createdAt",
-          "members",
-          "safeZones",
-          "alerts"
+          "createdAt"
         ]
       },
       "LocationHistory": {
@@ -2457,7 +3078,10 @@
             "type": "string"
           },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           },
           "userId": {
             "type": "string"
@@ -2469,13 +3093,16 @@
             "type": "number"
           },
           "accuracy": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "speed": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "timestamp": {
             "format": "date-time",
@@ -2485,12 +3112,12 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true
           }
         },
         "required": [
           "id",
-          "user",
           "userId",
           "latitude",
           "longitude",
@@ -2504,7 +3131,10 @@
             "type": "string"
           },
           "family": {
-            "$ref": "#/components/schemas/Family"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Family, with the fields the endpoint loads"
           },
           "familyId": {
             "type": "string"
@@ -2542,26 +3172,33 @@
           },
           "lastSeen": {
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "latitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "longitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "locationTimestamp": {
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "accuracy": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "speed": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "pushTokens": {
             "nullable": true,
@@ -2578,15 +3215,18 @@
             }
           },
           "latestLocation": {
-            "$ref": "#/components/schemas/LocationHistory"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "LocationHistory, with the fields the endpoint loads"
           },
           "latestLocationId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "id",
-          "family",
           "familyId",
           "user",
           "userId",
@@ -2629,7 +3269,10 @@
             "type": "boolean"
           },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           },
           "createdAt": {
             "format": "date-time",
@@ -2640,7 +3283,10 @@
             "type": "string"
           },
           "privacySettings": {
-            "$ref": "#/components/schemas/PrivacySettings"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "PrivacySettings, with the fields the endpoint loads"
           }
         },
         "required": [
@@ -2650,10 +3296,8 @@
           "startTime",
           "endTime",
           "enabled",
-          "user",
           "createdAt",
-          "updatedAt",
-          "privacySettings"
+          "updatedAt"
         ]
       },
       "PrivacySettings": {
@@ -2682,7 +3326,10 @@
           "schedules": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SharingSchedule"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "SharingSchedule, with the fields the endpoint loads"
             }
           },
           "notificationsEnabled": {
@@ -2698,7 +3345,10 @@
             "type": "boolean"
           },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           }
         },
         "required": [
@@ -2706,12 +3356,10 @@
           "locationSharingEnabled",
           "visibleTo",
           "selectedMembers",
-          "schedules",
           "notificationsEnabled",
           "notifyLowBattery",
           "notifyZoneEntry",
-          "notifyZoneExit",
-          "user"
+          "notifyZoneExit"
         ]
       },
       "User": {
@@ -2722,14 +3370,6 @@
           },
           "email": {
             "type": "string"
-          },
-          "passwordHash": {
-            "type": "string",
-            "nullable": true
-          },
-          "googleSubject": {
-            "type": "string",
-            "nullable": true
           },
           "name": {
             "type": "string"
@@ -2745,10 +3385,12 @@
             "type": "boolean"
           },
           "avatar": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "isPremium": {
             "type": "boolean"
@@ -2770,20 +3412,28 @@
           "familyMemberships": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/FamilyMember"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "FamilyMember, with the fields the endpoint loads"
             }
           },
           "alerts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Alert"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "Alert, with the fields the endpoint loads"
             }
           },
           "stripeCustomerId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "stripeSubscriptionId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "subscriptionValidUntil": {
             "format": "date-time",
@@ -2791,20 +3441,24 @@
             "nullable": true
           },
           "privacySettings": {
-            "$ref": "#/components/schemas/PrivacySettings"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "PrivacySettings, with the fields the endpoint loads"
           },
           "ownedFamilies": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Family"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "Family, with the fields the endpoint loads"
             }
           }
         },
         "required": [
           "id",
           "email",
-          "passwordHash",
-          "googleSubject",
           "name",
           "userRole",
           "isVerified",
@@ -2812,25 +3466,23 @@
           "hasNotificationsEnabled",
           "hasLocationEnabled",
           "createdAt",
-          "updatedAt",
-          "familyMemberships",
-          "alerts",
-          "privacySettings",
-          "ownedFamilies"
+          "updatedAt"
         ]
       },
       "LoginResponseDto": {
         "type": "object",
         "properties": {
           "user": {
-            "$ref": "#/components/schemas/User"
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "User, with the fields the endpoint loads"
           },
           "token": {
             "type": "string"
           }
         },
         "required": [
-          "user",
           "token"
         ]
       },
@@ -2847,13 +3499,16 @@
           },
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "nullable": true
           },
           "avatar": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -2913,40 +3568,52 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "nullable": true
           },
           "avatar": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "hasNotificationsEnabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "hasLocationEnabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "id": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "email": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "createdAt": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "updatedAt": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "isPremium": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "isVerified": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "userRole": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           }
         }
       },
@@ -2965,7 +3632,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "name": {
             "type": "string",
@@ -2997,10 +3665,12 @@
             "type": "boolean"
           },
           "createdAt": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "updatedAt": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           }
         },
         "required": [
@@ -3034,7 +3704,10 @@
           "schedules": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SharingScheduleInputDto"
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "description": "SharingScheduleInputDto, with the fields the endpoint loads"
             }
           },
           "notificationsEnabled": {
@@ -3054,7 +3727,6 @@
           "locationSharingEnabled",
           "visibleTo",
           "selectedMembers",
-          "schedules",
           "notificationsEnabled",
           "notifyLowBattery",
           "notifyZoneEntry",
@@ -3066,7 +3738,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "nullable": true
           },
           "days": {
             "type": "array",
@@ -3082,16 +3755,20 @@
                 "saturday",
                 "sunday"
               ]
-            }
+            },
+            "nullable": true
           },
           "startTime": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "endTime": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           }
         }
       },
@@ -3127,7 +3804,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "nullable": true
           }
         }
       },
@@ -3182,19 +3860,23 @@
             "type": "string"
           },
           "accuracy": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "speed": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "whoCanSeeLocation": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true
           }
         },
         "required": [
@@ -3224,34 +3906,44 @@
             "format": "uuid"
           },
           "latitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "longitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "locationTimestamp": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "accuracy": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "speed": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "type": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "message": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "userId": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "timestamp": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           }
         },
         "required": [
@@ -3314,40 +4006,50 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "nullable": true
           },
           "color": {
             "type": "string",
-            "maxLength": 32
+            "maxLength": 32,
+            "nullable": true
           },
           "radius": {
             "type": "number",
             "maximum": 50000,
-            "minimum": 1
+            "minimum": 1,
+            "nullable": true
           },
           "centerLatitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "centerLongitude": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "membersToTrack": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true
           },
           "isActive": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "id": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "familyId": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           },
           "createdAt": {
-            "type": "object"
+            "type": "object",
+            "nullable": true
           }
         }
       },
@@ -3372,6 +4074,10 @@
         "required": [
           "planId"
         ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {}
       }
     }
   }

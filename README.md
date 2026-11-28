@@ -162,7 +162,7 @@ Run migrations before the new version takes traffic.
 
 ## API
 
-- Swagger UI at `/` when the server runs; the generated spec is committed as [`docs/openapi.json`](docs/openapi.json) (`npm run openapi` regenerates it, CI checks it is current).
+- Swagger UI at `/` when the server runs; the generated spec is committed as [`docs/openapi.json`](docs/openapi.json) (`npm run openapi` regenerates it, CI checks it is current). Every JSON response in the e2e suite is validated against it (`test/support/contract.ts`), so the document cannot drift from what the server sends.
 - Every route needs a bearer token except login, Google sign-in, registration, password reset and health. Tokens last 30 days; `POST /auth/refresh` renews a valid one.
 - Create endpoints for families, safe zones and alerts honour an optional `Idempotency-Key` header (replays within 24 hours return the first response).
 - Errors: `{ "code": "FAMILY_NOT_FOUND", "message": "...", "details": [...], "requestId": "..." }` (plus the legacy `statusCode` and `error`). Send `X-Request-Id` to correlate; it is echoed back and logged.

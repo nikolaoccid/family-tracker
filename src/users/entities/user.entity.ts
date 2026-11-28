@@ -1,3 +1,4 @@
+import { ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
 import {
   Unique,
@@ -31,10 +32,12 @@ export class User {
   /** Null for accounts created through Google sign-in: they have no usable password. */
   @Column({ type: 'varchar', nullable: true })
   @Exclude({ toPlainOnly: true })
+  @ApiHideProperty()
   passwordHash: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   @Exclude({ toPlainOnly: true })
+  @ApiHideProperty()
   googleSubject: string | null;
 
   @Column({ default: 'User' })

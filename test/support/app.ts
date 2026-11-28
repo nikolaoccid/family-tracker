@@ -5,6 +5,7 @@ import * as request from 'supertest';
 import { ThrottlerStorage } from '@nestjs/throttler';
 import { UnauthorizedError } from '../../src/common/errors/domain-error';
 import { AppModule } from '../../src/app.module';
+import { monitorContract } from './contract';
 import { configureApp } from '../../src/bootstrap/configure-app';
 import { AppConfig } from '../../src/common/config/app-config';
 import { GoogleIdentityGateway } from '../../src/auth/google-identity.gateway';
@@ -101,6 +102,12 @@ export async function createTestApp(): Promise<TestApp> {
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app, app.get(AppConfig));
+  const contract = monitorContract(app);
+  const close = app.close.bind(app);
+  app.close = async () => {
+    await close();
+    contract.assertClean();
+  };
   await app.init();
   return { app, mail, http: () => request(app.getHttpServer()), resetRateLimits: () => clearRateLimits(app) };
 }
