@@ -21,39 +21,49 @@ function documentErrors(document: OpenAPIObject): void {
   }
 }
 
+const LOADED = 'Loaded';
+const ref = (name: string): ReferenceObject => ({ $ref: `#/components/schemas/${name}` });
+
 /**
  * The entities double as response shapes. Two things about them are only known from how they are loaded:
- * a relation (a property pointing at another entity) is present only when the endpoint loads it, and then
- * only with the fields that endpoint selects; a nullable column comes back as null. The document says so:
- * relations are optional, nullable objects, and nullable columns are nullable.
+ * a relation (a property pointing at another entity) is present only when the endpoint loads it, and then only
+ * with the fields that endpoint selects; a nullable column comes back as null. The document says so: a relation
+ * is optional, nullable and typed as `<Entity>Loaded` (the same properties, none required), and nullable
+ * columns are nullable.
  */
 function documentEntityLoading(document: OpenAPIObject): void {
   const schemas = document.components?.schemas ?? {};
-  const entityName = (schema: Schema | undefined): string | undefined => {
-    if (!isReference(schema)) return undefined;
-    const name = schema.$ref.split('/').pop() ?? '';
+  const isEntity = (name: string): boolean => {
     const target = schemas[name];
-    return target && !isReference(target) && target.type === 'object' ? name : undefined;
+    return !!target && !isReference(target) && target.type === 'object';
   };
-  const loaded = (name: string): SchemaObject => ({
-    type: 'object',
-    nullable: true,
-    additionalProperties: true,
-    description: `${name}, with the fields the endpoint loads`,
-  });
+  const nameOf = (schema: Schema | undefined): string | undefined => {
+    // the plugin writes a required relation as `{ type: 'object', allOf: [ref] }`, an optional one as the bare ref
+    const target = schema && !isReference(schema) && schema.allOf?.length === 1 ? schema.allOf[0] : schema;
+    const name = isReference(target) ? target.$ref.split('/').pop() : undefined;
+    return name && isEntity(name) ? name : undefined;
+  };
+  const related = new Set<string>();
   for (const schema of Object.values(schemas)) {
     if (isReference(schema) || !schema.properties) continue;
-    const optional = new Set<string>();
+    const relations = new Set<string>();
     for (const [name, property] of Object.entries(schema.properties)) {
-      const single = entityName(property);
-      const many = isReference(property) ? undefined : entityName(property.items);
-      if (single) schema.properties[name] = loaded(single);
-      else if (many) (schema.properties[name] as SchemaObject).items = loaded(many);
-      else if (!isReference(property) && !schema.required?.includes(name)) property.nullable = true;
-      if (single || many) optional.add(name);
+      const single = nameOf(property);
+      const many = isReference(property) ? undefined : nameOf(property.items);
+      const target = single ?? many;
+      if (target) {
+        related.add(target);
+        relations.add(name);
+        const loaded = ref(target + LOADED);
+        schema.properties[name] = single ? { nullable: true, allOf: [loaded] } : { type: 'array', items: loaded };
+      } else if (!isReference(property) && !schema.required?.includes(name)) property.nullable = true;
     }
-    if (optional.size) schema.required = (schema.required ?? []).filter((name) => !optional.has(name));
-    if (!schema.required?.length) delete schema.required;
+    schema.required = (schema.required ?? []).filter((name) => !relations.has(name));
+    if (!schema.required.length) delete schema.required;
+  }
+  for (const name of related) {
+    const { required: _required, ...partial } = schemas[name] as SchemaObject;
+    schemas[name + LOADED] = { ...partial, description: `${name} with the fields the endpoint loads` };
   }
 }
 

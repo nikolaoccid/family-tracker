@@ -10,7 +10,18 @@ interface OpenApiDocument {
 }
 
 const DOCUMENT_ID = 'openapi';
-const document: OpenApiDocument = JSON.parse(readFileSync(join(__dirname, '../../docs/openapi.json'), 'utf8'));
+/** OpenAPI 3.0 writes a nullable reference as `{ nullable: true, allOf: [...] }`; JSON Schema needs the null spelled out. */
+const withExplicitNull = (node: unknown): unknown => {
+  if (Array.isArray(node)) return node.map(withExplicitNull);
+  if (!node || typeof node !== 'object') return node;
+  const entries = Object.fromEntries(Object.entries(node).map(([key, value]) => [key, withExplicitNull(value)]));
+  const { nullable, allOf, type } = entries as { nullable?: boolean; allOf?: unknown; type?: unknown };
+  return nullable && allOf && !type ? { anyOf: [entries, { type: 'null' }] } : entries;
+};
+
+const document = withExplicitNull(
+  JSON.parse(readFileSync(join(__dirname, '../../docs/openapi.json'), 'utf8')),
+) as OpenApiDocument;
 
 /**
  * Checks every JSON response the application sends during an e2e run against docs/openapi.json,

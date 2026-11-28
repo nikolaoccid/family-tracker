@@ -2912,10 +2912,12 @@
             "type": "string"
           },
           "family": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "Family, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
           },
           "familyId": {
             "type": "string"
@@ -2951,19 +2953,23 @@
             "type": "string"
           },
           "user": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           },
           "userId": {
             "type": "string"
           },
           "family": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "Family, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
           },
           "familyId": {
             "type": "string"
@@ -3024,10 +3030,12 @@
             "type": "string"
           },
           "owner": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           },
           "ownerId": {
             "type": "string"
@@ -3039,28 +3047,19 @@
           "members": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "FamilyMember, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/FamilyMemberLoaded"
             }
           },
           "safeZones": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "SafeZone, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/SafeZoneLoaded"
             }
           },
           "alerts": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "Alert, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/AlertLoaded"
             }
           }
         },
@@ -3078,10 +3077,12 @@
             "type": "string"
           },
           "user": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           },
           "userId": {
             "type": "string"
@@ -3131,20 +3132,21 @@
             "type": "string"
           },
           "family": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "Family, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
           },
           "familyId": {
             "type": "string"
           },
           "user": {
             "nullable": true,
-            "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/User"
+                "$ref": "#/components/schemas/UserLoaded"
               }
             ]
           },
@@ -3215,10 +3217,12 @@
             }
           },
           "latestLocation": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "LocationHistory, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocationHistoryLoaded"
+              }
+            ]
           },
           "latestLocationId": {
             "type": "string",
@@ -3228,7 +3232,6 @@
         "required": [
           "id",
           "familyId",
-          "user",
           "userId",
           "invitedEmail",
           "role",
@@ -3269,10 +3272,12 @@
             "type": "boolean"
           },
           "user": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           },
           "createdAt": {
             "format": "date-time",
@@ -3283,10 +3288,12 @@
             "type": "string"
           },
           "privacySettings": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "PrivacySettings, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrivacySettingsLoaded"
+              }
+            ]
           }
         },
         "required": [
@@ -3326,10 +3333,7 @@
           "schedules": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "SharingSchedule, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/SharingScheduleLoaded"
             }
           },
           "notificationsEnabled": {
@@ -3345,10 +3349,12 @@
             "type": "boolean"
           },
           "user": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           }
         },
         "required": [
@@ -3412,19 +3418,13 @@
           "familyMemberships": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "FamilyMember, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/FamilyMemberLoaded"
             }
           },
           "alerts": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "Alert, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/AlertLoaded"
             }
           },
           "stripeCustomerId": {
@@ -3441,18 +3441,17 @@
             "nullable": true
           },
           "privacySettings": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "PrivacySettings, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrivacySettingsLoaded"
+              }
+            ]
           },
           "ownedFamilies": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "Family, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/FamilyLoaded"
             }
           }
         },
@@ -3473,10 +3472,12 @@
         "type": "object",
         "properties": {
           "user": {
-            "type": "object",
             "nullable": true,
-            "additionalProperties": true,
-            "description": "User, with the fields the endpoint loads"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
           },
           "token": {
             "type": "string"
@@ -3704,10 +3705,7 @@
           "schedules": {
             "type": "array",
             "items": {
-              "type": "object",
-              "nullable": true,
-              "additionalProperties": true,
-              "description": "SharingScheduleInputDto, with the fields the endpoint loads"
+              "$ref": "#/components/schemas/SharingScheduleInputDtoLoaded"
             }
           },
           "notificationsEnabled": {
@@ -4078,6 +4076,579 @@
       "ErrorResponse": {
         "type": "object",
         "properties": {}
+      },
+      "FamilyLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyMemberLoaded"
+            }
+          },
+          "safeZones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafeZoneLoaded"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertLoaded"
+            }
+          }
+        },
+        "description": "Family with the fields the endpoint loads"
+      },
+      "UserLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userRole": {
+            "enum": [
+              "admin",
+              "standard-user"
+            ],
+            "type": "string"
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPremium": {
+            "type": "boolean"
+          },
+          "hasNotificationsEnabled": {
+            "type": "boolean"
+          },
+          "hasLocationEnabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "familyMemberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyMemberLoaded"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertLoaded"
+            }
+          },
+          "stripeCustomerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "stripeSubscriptionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "subscriptionValidUntil": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "privacySettings": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrivacySettingsLoaded"
+              }
+            ]
+          },
+          "ownedFamilies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyLoaded"
+            }
+          }
+        },
+        "description": "User with the fields the endpoint loads"
+      },
+      "FamilyMemberLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "family": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
+          },
+          "familyId": {
+            "type": "string"
+          },
+          "user": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "invitedEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ]
+          },
+          "isSharing": {
+            "type": "boolean"
+          },
+          "batteryLevel": {
+            "type": "number",
+            "nullable": true
+          },
+          "lastSeen": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "locationTimestamp": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true
+          },
+          "speed": {
+            "type": "number",
+            "nullable": true
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true
+          },
+          "pushTokens": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "activeZones": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latestLocation": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocationHistoryLoaded"
+              }
+            ]
+          },
+          "latestLocationId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "description": "FamilyMember with the fields the endpoint loads"
+      },
+      "SafeZoneLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "centerLatitude": {
+            "type": "number"
+          },
+          "centerLongitude": {
+            "type": "number"
+          },
+          "membersToTrack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "family": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
+          },
+          "familyId": {
+            "type": "string"
+          }
+        },
+        "description": "SafeZone with the fields the endpoint loads"
+      },
+      "AlertLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "emergency",
+              "zone_exit",
+              "zone_entry",
+              "low_battery",
+              "heading_home"
+            ],
+            "type": "string"
+          },
+          "user": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string"
+          },
+          "family": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyLoaded"
+              }
+            ]
+          },
+          "familyId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true
+          },
+          "speed": {
+            "type": "number",
+            "nullable": true
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true
+          },
+          "locationTimestamp": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "batteryLevel": {
+            "type": "number",
+            "nullable": true
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "description": "Alert with the fields the endpoint loads"
+      },
+      "LocationHistoryLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true
+          },
+          "speed": {
+            "type": "number",
+            "nullable": true
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "whoCanSeeLocation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "description": "LocationHistory with the fields the endpoint loads"
+      },
+      "PrivacySettingsLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "locationSharingEnabled": {
+            "type": "boolean"
+          },
+          "visibleTo": {
+            "enum": [
+              "all",
+              "selected",
+              "none"
+            ],
+            "type": "string"
+          },
+          "selectedMembers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingScheduleLoaded"
+            }
+          },
+          "notificationsEnabled": {
+            "type": "boolean"
+          },
+          "notifyLowBattery": {
+            "type": "boolean"
+          },
+          "notifyZoneEntry": {
+            "type": "boolean"
+          },
+          "notifyZoneExit": {
+            "type": "boolean"
+          },
+          "user": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          }
+        },
+        "description": "PrivacySettings with the fields the endpoint loads"
+      },
+      "SharingScheduleLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            }
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "user": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserLoaded"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "privacySettings": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrivacySettingsLoaded"
+              }
+            ]
+          }
+        },
+        "description": "SharingSchedule with the fields the endpoint loads"
+      },
+      "SharingScheduleInputDtoLoaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "days": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            }
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "description": "SharingScheduleInputDto with the fields the endpoint loads"
       }
     }
   }
