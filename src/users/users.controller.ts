@@ -28,6 +28,8 @@ import {
 } from './dto/user.dto';
 import { User, UserRole } from './entities/user.entity';
 import { HashService } from './hash.service';
+import { PasswordResetService } from './password-reset.service';
+import { StripeSubscriptionService } from './stripe-subscription.service';
 import { UsersService } from './users.service';
 
 const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
@@ -41,6 +43,8 @@ export class UsersController {
     private readonly users: UsersService,
     private readonly tokens: AccessTokenService,
     private readonly hashService: HashService,
+    private readonly passwordReset: PasswordResetService,
+    private readonly subscriptions: StripeSubscriptionService,
   ) {}
 
   @Get()
@@ -81,19 +85,19 @@ export class UsersController {
   @Throttle(AUTH_LIMIT)
   @Post('reset-password')
   async resetPassword(@Body() dto: ResetPasswordDto) {
-    return await this.users.requestPasswordReset(dto.email);
+    return await this.passwordReset.request(dto.email);
   }
 
   @Public()
   @Throttle(AUTH_LIMIT)
   @Post('complete-reset')
   async completePasswordReset(@Body() dto: CompleteResetDto) {
-    return await this.users.completePasswordReset(dto.token, dto.newPassword);
+    return await this.passwordReset.complete(dto.token, dto.newPassword);
   }
 
   @Put('/user/stripe-subscription')
   setStripeSubscription(@AuthenticatedUser() user: User, @Body() dto: SetStripeSubscriptionDto) {
-    return this.users.setStripeSubscription(user, dto);
+    return this.subscriptions.confirm(user, dto);
   }
 
   @Put('/profile')

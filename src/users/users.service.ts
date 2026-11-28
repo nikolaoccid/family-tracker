@@ -2,11 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Page, PageRequest, toPage } from '../common/pagination/pagination';
-import { InvalidError, NotFoundError } from '../common/errors/domain-error';
-import { MailService, MailTokenService } from '../mailer';
-import { PaymentsGateway } from '../payments';
+import { NotFoundError } from '../common/errors/domain-error';
 import { PrivacySettingsService } from '../privacy-settings';
-import { CreateUserDto, SetStripeSubscriptionDto, UpdateUserDto } from './dto/user.dto';
+import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
 import { User } from './entities/user.entity';
 import { HashService } from './hash.service';
 import { pickProfileChanges } from './profile';
@@ -16,10 +14,7 @@ export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly hashService: HashService,
-    private readonly mail: MailService,
-    private readonly mailTokens: MailTokenService,
     private readonly privacySettings: PrivacySettingsService,
-    private readonly payments: PaymentsGateway,
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -76,48 +71,6 @@ export class UsersService {
     const user = await this.getById(id);
     if (!user) throw new NotFoundError('USER_NOT_FOUND', 'User not found');
     return user;
-  }
-
-  /** Always succeeds from the caller's view so the endpoint cannot be used to probe for accounts. */
-  async requestPasswordReset(email: string): Promise<void> {
-    const user = await this.getByEmail(email);
-    if (user) await this.mail.sendResetPasswordEmail(user.id, user.email);
-  }
-
-  async completePasswordReset(token: string, newPassword: string) {
-    let userId: string;
-    try {
-      userId = this.mailTokens.verify(token).userId;
-    } catch {
-      throw new InvalidError('INVALID_RESET_TOKEN', 'Invalid or expired token');
-    }
-    const user = await this.requireById(userId);
-    user.passwordHash = await this.hashService.hashPassword(newPassword);
-    await this.users.save(user);
-    return { message: 'Password has been reset successfully', userId: user.id };
-  }
-
-  /**
-   * Premium is granted only for a subscription Stripe confirms is active and belongs to this user's
-   * customer. The period end comes from Stripe; the client's `subscriptionValidUntil` is ignored.
-   */
-  async setStripeSubscription(user: User, dto: SetStripeSubscriptionDto) {
-    const sub = await this.payments.retrieveSubscription(dto.stripeSubscriptionId);
-    const ownedByUser =
-      !!sub && sub.customerId === dto.stripeCustomerId && sub.customerEmail?.toLowerCase() === user.email.toLowerCase();
-    if (!sub || !ownedByUser || !sub.active) {
-      throw new InvalidError(
-        'SUBSCRIPTION_NOT_VERIFIED',
-        'Stripe does not confirm an active subscription for this account',
-      );
-    }
-    await this.users.update(user.id, {
-      stripeCustomerId: sub.customerId,
-      stripeSubscriptionId: dto.stripeSubscriptionId,
-      subscriptionValidUntil: sub.currentPeriodEnd,
-      isPremium: true,
-    });
-    return { success: true };
   }
 
   /** Deletes the account; the database removes the user's locations, alerts and visits with it. */
