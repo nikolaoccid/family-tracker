@@ -8,14 +8,10 @@ import { FamiliesService } from '../families';
 import { PrivacySettingsService, resolveVisibleTo } from '../privacy-settings';
 import type { User } from '../users';
 import { shouldRaiseLowBattery } from './domain/battery';
+import { buildHistoryQuery, HistoryFilter } from './domain/history-query';
 import { LocationDto } from './dto/location.dto';
 import { LocationHistory } from './entities/location-history.entity';
 import { ZoneEventsService } from './zone-events.service';
-
-export interface HistoryFilter {
-  startDate?: string;
-  endDate?: string;
-}
 
 @Injectable()
 export class LocationsService {
@@ -56,24 +52,9 @@ export class LocationsService {
    */
   async historyFor(viewerId: string, userId: string, filter: HistoryFilter, { limit, after }: PageRequest) {
     await this.assertMaySee(viewerId, userId);
-    const params: unknown[] = [userId];
-    const next = (value: unknown) => `$${params.push(value)}`;
-    let where = `"user_id" = $1`;
-
-    if (viewerId !== userId) where += ` AND ${next(viewerId)} = ANY(string_to_array(who_can_see_location, ','))`;
-    if (filter.startDate) where += ` AND timestamp >= ${next(new Date(filter.startDate).toISOString())}`;
-    if (filter.endDate) {
-      const exclusiveEnd = new Date(filter.endDate);
-      exclusiveEnd.setDate(exclusiveEnd.getDate() + 1);
-      where += ` AND timestamp < ${next(exclusiveEnd.toISOString())}`;
-    }
-    if (after) where += ` AND (latitude, longitude) > (${next(after[0])}::float8, ${next(after[1])}::float8)`;
-
+    const { sql, params } = buildHistoryQuery(viewerId, userId, filter, after, limit + 1);
     const rows: Array<LocationHistory & { latitude: number; longitude: number }> = await this.history.query(
-      `SELECT DISTINCT ON (latitude, longitude) * FROM location_history
-       WHERE ${where}
-       ORDER BY latitude, longitude, timestamp DESC
-       LIMIT ${next(limit + 1)}`,
+      sql,
       params,
     );
     return toPage(rows, limit, (r): CursorPart[] => [r.latitude, r.longitude]);
