@@ -1,22 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ForbiddenError, NotFoundError } from '../common/errors/domain-error';
 import { Page, PageRequest, toPage } from '../common/pagination/pagination';
 import { MAX_PAGE_LIMIT } from '../common/pagination/page-query.dto';
 import { FamiliesService } from '../families';
 import { filterVisitsByRange, summarizeVisits } from './domain/aggregate';
+import { toVisitView, withoutOwner, ZoneVisitView } from './domain/views';
 import { ZoneAnalytics } from './entities/zone-analytics.entity';
 import { ZoneVisit } from './entities/zone-visit.entity';
-
-export interface ZoneRef {
-  id: string;
-  name: string;
-}
-export interface MemberRef {
-  id: string;
-  name: string;
-}
 
 @Injectable()
 export class ZoneAnalyticsService {
@@ -88,43 +80,8 @@ export class ZoneAnalyticsService {
     const page = toPage(rows, limit, (v) => [v.entryTime.toISOString(), v.id]);
     return {
       nextCursor: page.nextCursor,
-      items: page.items.map((v) => ({
-        zoneId: v.analytics.zoneId,
-        zoneName: v.analytics.zoneName,
-        entryTime: v.entryTime,
-        exitTime: v.exitTime,
-        duration: v.duration,
-      })),
+      items: page.items.map(toVisitView),
     };
-  }
-
-  async recordEntry(member: MemberRef, zone: ZoneRef, at: Date): Promise<void> {
-    const record =
-      (await this.analytics.findOneBy({ userId: member.id, zoneId: zone.id })) ??
-      (await this.analytics.save(
-        this.analytics.create({
-          userId: member.id,
-          userName: member.name,
-          zoneId: zone.id,
-          zoneName: zone.name,
-          totalTimeSpent: 0,
-          timeByDay: [],
-        }),
-      ));
-    await this.visits.save(this.visits.create({ entryTime: at, analytics: record }));
-  }
-
-  async recordExit(member: MemberRef, zone: ZoneRef, at: Date): Promise<void> {
-    const record = await this.analytics.findOneBy({ userId: member.id, zoneId: zone.id });
-    if (!record) return;
-    const open = await this.visits.findOne({
-      where: { analytics: { id: record.id }, exitTime: IsNull() },
-      order: { entryTime: 'DESC' },
-    });
-    if (!open) return;
-    open.exitTime = at;
-    open.duration = Math.floor((at.getTime() - open.entryTime.getTime()) / 60_000);
-    await this.visits.save(open);
   }
 
   /** Visits for the given analytics rows, oldest first, capped so one account cannot load unbounded history. */
@@ -145,16 +102,4 @@ export class ZoneAnalyticsService {
       throw new ForbiddenError('NOT_FAMILY_MEMBER', 'You can only view analytics of your family members');
     }
   }
-}
-
-function withoutOwner({ analytics: _owner, ...visit }: ZoneVisit) {
-  return visit;
-}
-
-export interface ZoneVisitView {
-  zoneId: string;
-  zoneName: string;
-  entryTime: Date;
-  exitTime?: Date;
-  duration?: number | null;
 }

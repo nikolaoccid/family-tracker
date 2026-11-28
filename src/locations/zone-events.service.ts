@@ -3,7 +3,7 @@ import { AlertDraft, AlertsService } from '../alerts';
 import { FamiliesService } from '../families';
 import { SafeZone, SafeZonesService, diffZones, zonesContaining } from '../safe-zones';
 import type { User } from '../users';
-import { ZoneAnalyticsService } from '../zone-analytics';
+import { ZoneVisitRecorder } from '../zone-analytics';
 import { LocationDto } from './dto/location.dto';
 import { parseDeviceTimestamp } from './domain/timestamps';
 
@@ -13,7 +13,7 @@ export class ZoneEventsService {
   constructor(
     private readonly families: FamiliesService,
     private readonly zones: SafeZonesService,
-    private readonly analytics: ZoneAnalyticsService,
+    private readonly analytics: ZoneVisitRecorder,
     private readonly alerts: AlertsService,
   ) {}
 
