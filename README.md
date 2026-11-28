@@ -115,6 +115,9 @@ All demo accounts share the password `DemoPass123!`, for example `demo.owner@exa
 npm run typecheck
 npm run lint
 npm run deps:check          # architecture rules
+npm run dupes               # duplication gate (under 1 percent)
+npm run smoke               # boots the production build against embedded Postgres
+npm run check               # everything CI runs, in order
 npm test                    # unit tests: domain rules, config, errors, http client, tokens, guard
 npm run test:cov            # with coverage
 npm run test:e2e            # supertest against real PostgreSQL (starts and stops the embedded server)
